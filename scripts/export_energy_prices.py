@@ -44,8 +44,8 @@ def months(start: str, end: str) -> list[str]:
 # ---------------------------------------------------------------- dimensions et séries de référence
 def dimensions() -> dict[str, object]:
     return {
-        "pays": records(query("select code_pays, nom, zone_euro, est_agregat, origine_gaz_masquee, pays_focus "
-                              "from core.dim_pays order by est_agregat, nom")),
+        "pays": records(query("select code_pays, nom, zone_euro, est_agregat, origine_gaz_masquee, pays_focus, "
+                              "lat, lon from core.dim_pays order by est_agregat, nom")),
         "postes": records(query("select code_coicop, libelle, niveau, ponderation from core.dim_poste_coicop "
                                 "order by ordre")),
         "sources_elec": records(query("select * from core.dim_source_elec")),
@@ -63,6 +63,34 @@ def energy_market() -> list[dict[str, object]]:
 def electricity_mix() -> list[dict[str, object]]:
     return records(query("""select code_pays, code_source, generation_twh, part_pct from core.fct_mix_electrique
         where annee = 2021 order by code_pays, code_source"""))
+
+
+def russian_gas_flows() -> dict[str, object]:
+    """Importations de gaz par ORIGINE (annuel) : volume venant de Russie et total, par pays et par an.
+
+    Sert à l'élément Three.js « flux du gaz russe ». Le mensuel n'est pas utilisé : il compte le transit.
+    """
+    years = list(range(2019, int(WINDOW_END[:4]) + 1))
+    df = query(f"""select code_pays, annee,
+            max(volume_mm3) filter (where partenaire = 'RU') as russie_mm3,
+            max(volume_mm3) filter (where partenaire = 'TOTAL') as total_mm3
+        from core.fct_import_gaz_origine where annee between {years[0]} and {years[-1]} group by all""")
+    countries: dict[str, dict[str, list[float]]] = {}
+    for code, g in df.groupby("code_pays"):
+        g = g.set_index("annee").reindex(years).fillna(0)
+        countries[code] = {"russie_mm3": [round(float(v), 1) for v in g["russie_mm3"]],
+                           "total_mm3": [round(float(v), 1) for v in g["total_mm3"]]}
+    eu_ru = [round(sum(c["russie_mm3"][i] for c in countries.values()), 1) for i in range(len(years))]
+    eu_total = [round(sum(c["total_mm3"][i] for c in countries.values()), 1) for i in range(len(years))]
+    return {
+        "annees": years,
+        "unite": "Mio m³",
+        "pays": countries,
+        "ue27": {"russie_mm3": eu_ru, "total_mm3": eu_total,
+                 "part_russie_pct": [round(100 * r / t, 1) if t else None for r, t in zip(eu_ru, eu_total, strict=True)]},
+        "avertissement": "Importations par pays d'origine (Eurostat nrg_ti_gas). Autriche, Danemark, Croatie et "
+                         "Slovénie ne déclarent pas l'origine russe : leur flux affiché est nul ou sous-estimé.",
+    }
 
 
 def price_panel() -> dict[str, object]:
@@ -201,6 +229,7 @@ def main() -> None:
         **dimensions(),
         "marche_energie": energy_market(),
         "mix_electrique_2021": electricity_mix(),
+        "flux_gaz_russe": russian_gas_flows(),
         "panel_prix": price_panel(),
         "contributions": contributions(),
         **analyses,

@@ -13,6 +13,15 @@ def fr(x: float | None, decimals: int = 1) -> str:
     return text.replace("-", "−")
 
 
+MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+          "novembre", "décembre")
+
+
+def month(period: str) -> str:
+    """« 2022-08 » → « août 2022 »."""
+    return f"{MONTHS[int(period[5:7]) - 1]} {period[:4]}"
+
+
 def link(assoc: Mapping[str, float]) -> str:
     rho, p = assoc["spearman_rho"], assoc["spearman_p"]
     if p >= SIGNIFICANCE:
@@ -61,9 +70,9 @@ def key_messages(export: Mapping[str, object]) -> dict[str, object]:
     return {
         "chiffres_cles": head,
         "choc": f"Le prix du gaz européen (TTF) a culminé à {fr(head['pic_ttf_eur_mwh'], 0)} €/MWh "
-                f"({head['pic_ttf_periode']}), {fr(head['multiplicateur_ttf'])} fois sa moyenne 2019-2020 ; "
+                f"({month(head['pic_ttf_periode'])}), {fr(head['multiplicateur_ttf'])} fois sa moyenne 2019-2020 ; "
                 f"l'inflation de la zone euro a atteint {fr(head['pic_inflation_zone_euro_pct'])} % "
-                f"({head['pic_inflation_zone_euro_periode']}).",
+                f"({month(head['pic_inflation_zone_euro_periode'])}).",
         "h1": f"Sur {h1['principal']['n']} pays, la part de gaz russe en 2021 et le pic d'inflation énergie : "
               f"{link(h1['principal'])}. Avec l'inflation totale : {link(sec['pic_inflation_totale_pct'])} ; "
               f"avec la durée au-dessus de 5 % : {link(sec['duree_au_dessus_5pct_mois'])}. Dans la seule zone "

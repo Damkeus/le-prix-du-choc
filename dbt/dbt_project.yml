@@ -47,7 +47,7 @@ seeds:
   energie_prix:
     +schema: ref
     ref_pays:
-      +column_types: {zone_euro: boolean, est_agregat: boolean, origine_gaz_masquee: boolean, pays_focus: boolean}
+      +column_types: {zone_euro: boolean, est_agregat: boolean, origine_gaz_masquee: boolean, pays_focus: boolean, lat: double, lon: double}
     ref_source_elec:
       +column_types: {renouvelable: boolean, fossile: boolean, bas_carbone: boolean}
     ref_conflict_events:
