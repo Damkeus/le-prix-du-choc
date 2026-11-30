@@ -5,10 +5,13 @@ import { FRAME_ASPECT, RUSSIA, toPercent } from "../lib/geo";
 import { prefersReducedMotion } from "../lib/gsap";
 import type { DependancePoint, FluxGaz, Pays } from "../lib/types";
 import { ChartSlot, Segmented } from "./ChartKit";
+import type { MapValue } from "./EuropeMap";
 import type { FlowNode } from "./GasFlow3D";
 
 // Three.js (~130 kB gz) : chargé à la demande, jamais dans le JS initial
 const GasFlow3D = lazy(() => import("./GasFlow3D").then((m) => ({ default: m.GasFlow3D })));
+// Fond de carte (contours Natural Earth, ≈ 26 kB gz) : chargé à la demande, comme la 3D
+const EuropeMap = lazy(() => import("./EuropeMap"));
 
 const STEP_MS = 1700;
 
@@ -46,6 +49,15 @@ function FlowMap({ flux, pays }: Omit<Props, "points">) {
     [flux],
   );
   const year = flux.annees[yearIdx] as number;
+  const mapValues = useMemo(() => {
+    const out: Record<string, MapValue> = {};
+    for (const p of located) {
+      const c = flux.pays[p.code_pays];
+      const total = c?.total_mm3[yearIdx] ?? 0;
+      out[p.code_pays] = { share: total > 0 ? (100 * (c?.russie_mm3[yearIdx] ?? 0)) / total : null, masked: p.origine_gaz_masquee };
+    }
+    return out;
+  }, [located, flux, yearIdx]);
   const share = flux.ue27.part_russie_pct[yearIdx];
   const russiaPos = toPercent(RUSSIA);
 
@@ -69,6 +81,9 @@ function FlowMap({ flux, pays }: Omit<Props, "points">) {
         </button>
       </div>
       <div className="relative w-full bg-night-deep/60" style={{ aspectRatio: FRAME_ASPECT }}>
+        <ChartSlot height={0}>
+          <EuropeMap values={mapValues} year={year} />
+        </ChartSlot>
         <ChartSlot height={0}>
           <GasFlow3D nodes={nodes} maxRussia={maxRussia} />
         </ChartSlot>
@@ -98,7 +113,8 @@ function FlowMap({ flux, pays }: Omit<Props, "points">) {
       </div>
       <figcaption className="px-4 py-3 text-[12px] leading-relaxed text-muted">
         <Flame size={12} className="mr-1 inline text-s-gaz" aria-hidden />
-        Chaque particule représente du gaz importé de Russie, par pays d'origine (Eurostat, annuel). « ? » : origine non déclarée
+        Chaque particule représente du gaz importé de Russie, par pays d'origine (Eurostat, annuel) ; la couleur d'un pays,
+        sa part de gaz russe cette année-là (survolez un pays pour la valeur). Contours : Natural Earth. « ? » : origine non déclarée
         (Autriche, Danemark, Croatie, Slovénie), flux sous-estimé. Les totaux incluent les échanges entre pays de l'UE.
       </figcaption>
     </figure>

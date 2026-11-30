@@ -182,3 +182,5 @@ select, input[type="number"] {
 .scroll-cue span { animation: scroll-cue 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 @keyframes scroll-cue { from { transform: translateY(-100%); } to { transform: translateY(330%); } }
 @media (prefers-reduced-motion: reduce) { .scroll-cue span { animation: none; } }
+.map-country { transition: fill 700ms var(--ease-out-expo), stroke 200ms; }
+.map-country:hover { stroke: var(--color-ember-pale); stroke-width: 0.003; }

@@ -221,5 +221,5 @@ export function GasFlow3D({ nodes, maxRussia }: Props) {
     reassignRef.current();
   }, [nodes]);
 
-  return <div ref={hostRef} className="absolute inset-0" />;
+  return <div ref={hostRef} className="pointer-events-none absolute inset-0" />;
 }
