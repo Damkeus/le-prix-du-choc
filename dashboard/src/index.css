@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/* DA « Le prix du choc » : même structure de tokens et même typographie qu'Orium Lab, accent braise.
+   Couleurs de séries validées (daltonisme, vision normale, contraste) sur le fond #0f0f22 : voir docs/jury. */
+@theme {
+  --color-bg: #080810;
+  --color-night-deep: #05050c;
+  --color-night-glow: #16111f;
+  --color-surface: #0f0f22;
+  --color-surface2: #131326;
+  --color-line: #1f2240;
+  --color-input: #2a2d4a;
+
+  --color-ink: #ece8f4;
+  --color-soft: #c9c5d8;
+  --color-dim: #9d99b6;
+  --color-muted: #8583a3;
+
+  --color-ember: #f4a259;
+  --color-ember-bright: #ffbf80;
+  --color-ember-pale: #ffe2c4;
+  --color-ember-deep: #a8501a;
+
+  /* Séries (ordre sûr : carburant, électricité, gaz, alimentation, services, biens) */
+  --color-s-carburant: #05a5ae;
+  --color-s-electricite: #a88724;
+  --color-s-gaz: #1976c5;
+  --color-s-alimentation: #26a443;
+  --color-s-services: #8645b6;
+  --color-s-biens: #ce7396;
+  --color-s-energie: #e96a04;
+
+  /* Écarts : toujours accompagnés d'une flèche et d'un signe */
+  --color-up: #ef5f5f;
+  --color-down: #3fcf8e;
+  --color-neutral: #6f717d;
+
+  --font-sans: "Plus Jakarta Sans", "DM Sans", system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  overflow-x: clip;
+  background: var(--color-night-deep);
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 0%, var(--color-night-glow) 0%, var(--color-bg) 52%, var(--color-night-deep) 100%)
+      fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgb(244 162 89 / 0.3);
+  color: var(--color-ember-pale);
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgb(244 162 89 / 0.15); border-radius: 3px; }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+.card {
+  background: rgb(255 255 255 / 0.02);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: 1rem;
+}
+.card-ember {
+  background: linear-gradient(135deg, rgb(244 162 89 / 0.07), rgb(244 162 89 / 0.02));
+  border: 1px solid rgb(244 162 89 / 0.28);
+  border-radius: 1rem;
+}
+
+/* Mot de braise qui rougeoie (animé par GSAP via background-position) */
+.ember-glow {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-ember-deep) 0%,
+    var(--color-ember) 25%,
+    var(--color-ember-pale) 50%,
+    var(--color-ember) 75%,
+    var(--color-ember-deep) 100%
+  );
+  background-size: 200% 100%;
+  background-position: 0% 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.split-line { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; }
+.split-word { display: inline-block; will-change: transform; }
+
+input[type="range"] { accent-color: var(--color-ember); }
+
+select, input[type="number"] {
+  background: var(--color-surface2);
+  border: 1px solid var(--color-input);
+  border-radius: 0.6rem;
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Héros masqué jusqu'à l'arrivée de GSAP (classe .hero-ready), uniquement si l'animation est autorisée */
+@media (prefers-reduced-motion: no-preference) {
+  section:not(.hero-ready) .hero-title .split-word { transform: translateY(120%); }
+  section:not(.hero-ready) .hero-fade { opacity: 0; }
+}
