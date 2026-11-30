@@ -25,7 +25,7 @@ export const BR = {
 } as const;
 
 /** Adresse prévue du site : à confirmer au déploiement Vercel (phase 8), puis re-rendre la vidéo. */
-export const SITE_URL = "le-prix-du-choc.vercel.app";
+export const SITE_URL = "le-prix-du-choc.pages.dev";
 
 export const FONT = {
   sans: loadJakarta("normal", { weights: ["400", "500", "600"], subsets: ["latin", "latin-ext"] }).fontFamily,

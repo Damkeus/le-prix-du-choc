@@ -1,7 +1,7 @@
 # Le prix du choc : dossier de conception
 
 > **Projet de fin de bootcamp data (Le Wagon)** · Dylan Prochette
-> Guerre en Ukraine, énergie et prix à la consommation en Europe, 2021-2024 · Vidéo : [`prix-du-choc-pitch.mp4`](prix-du-choc-pitch.mp4) (53 s, voix off)
+> Guerre en Ukraine, énergie et prix à la consommation en Europe, 2021-2024 · Site : <https://le-prix-du-choc.pages.dev> · Vidéo : [`prix-du-choc-pitch.mp4`](prix-du-choc-pitch.mp4) (53 s, voix off)
 
 Ce dossier explique **ce qui a été construit, pourquoi chaque choix a été fait, et ce qu'il ne faut pas en conclure**. Il est écrit pour être défendu à l'oral : chaque section se termine par l'argument à retenir. Tous les chiffres viennent du contrat `data/exports/energy_prices.json`, généré le 30 novembre 2026.
 
@@ -276,7 +276,7 @@ L'utilisateur choisit son pays et son budget (6 postes), ou un profil type (« s
 ### Performance et accessibilité
 
 - **JS initial : 92 Ko gzip.** GSAP, Recharts, Three.js (130 Ko) et la section « Sous le capot » sont chargés à la demande ; le fond 3D n'est monté qu'une fois le navigateur inactif, se met en pause quand l'onglet est masqué et limite la densité de pixels.
-- **CSP de production** (Vercel) testée sur le build : aucune violation ; en-têtes HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.
+- **CSP de production** (Cloudflare Pages, `dashboard/public/_headers` ; même politique dans `vercel.json`) vérifiée sur le site en ligne : aucune violation ; en-têtes HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - `prefers-reduced-motion` respecté (une image fixe par chapitre, pas de scrollytelling épinglé, pas de curseur), `aria-live` sur le résultat du simulateur, `role="alert"` sur les erreurs, focus visible, tous les champs libellés, tableaux équivalents pour les lecteurs d'écran, **aucun débordement à 375 px** (mesuré dans un vrai viewport de 375 px).
 
 > **À retenir :** chaque animation porte une donnée ou une transition du récit (le gaz chauffe avec le vrai TTF, se range en postes, en pays, en profils) ; et le site reste léger et lisible.

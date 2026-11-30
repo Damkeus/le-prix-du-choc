@@ -4,7 +4,7 @@
 
 Projet de fin de bootcamp data (Le Wagon). Données publiques uniquement, UE-27, cinq pays au cœur du récit : France, Allemagne, Italie, Espagne, Pologne.
 
-- **Site** : à venir (déploiement Vercel, phase 8)
+- **Site** : <https://le-prix-du-choc.pages.dev> (Cloudflare Pages, déployé à chaque push sur `main`)
 - **Dossier jury** (choix, méthode, résultats, limites) : [`docs/jury/DOSSIER_JURY.md`](docs/jury/DOSSIER_JURY.md)
 - **Dossier jury en Word** : [`docs/jury/Dossier_Jury_Le_Prix_Du_Choc.docx`](docs/jury/Dossier_Jury_Le_Prix_Du_Choc.docx) (généré par `scripts/build_dossier_docx.js`)
 - **Vidéo 53 s avec voix off** : [`docs/jury/prix-du-choc-pitch.mp4`](docs/jury/prix-du-choc-pitch.mp4)
