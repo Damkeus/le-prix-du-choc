@@ -10,6 +10,8 @@ models:
         data_tests: [not_null]
       - name: part_fossile_2021_pct
         data_tests: [not_null]
+      - name: duree_au_dessus_5pct_mois
+        data_tests: [not_null]
   - name: mart_panel_prix
     description: "Pays × poste × mois : indice rebasé 2019-2020 = 100 et glissement annuel."
     data_tests:

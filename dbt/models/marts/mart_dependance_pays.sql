@@ -49,10 +49,25 @@ start_level as (
 ),
 
 duration as (
-    -- TODO(human) : durée de l'épisode d'inflation au-dessus de 5 % (voir la demande de contribution)
-    select code_pays, null::int as duree_au_dessus_5pct_mois
-    from window_rates
-    group by code_pays
+    -- Plus long épisode CONTINU d'inflation d'ensemble strictement au-dessus de 5 %, en mois (0 si aucun).
+    -- « Gaps and islands » : pour des mois consécutifs, numéro_de_mois − rang est constant ; il identifie l'épisode.
+    select
+        a.code_pays,
+        coalesce(max(e.nb_mois), 0)::int as duree_au_dessus_5pct_mois
+    from (select distinct code_pays from window_rates) as a
+    left join (
+        select code_pays, ilot, count(*) as nb_mois
+        from (
+            select
+                code_pays,
+                left(periode, 4)::int * 12 + right(periode, 2)::int
+                    - row_number() over (partition by code_pays order by periode) as ilot
+            from window_rates
+            where code_coicop = 'CP00' and taux_annuel > 5
+        )
+        group by code_pays, ilot
+    ) as e using (code_pays)
+    group by a.code_pays
 )
 
 select
