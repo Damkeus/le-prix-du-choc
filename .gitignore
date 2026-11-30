@@ -1,0 +1,38 @@
+# Données brutes et dérivées lourdes (re-téléchargeables via scripts)
+data/raw/
+*.duckdb
+*.duckdb.wal
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+target/
+logs/
+
+# Node / dashboard
+node_modules/
+dist/
+.vercel/
+
+# OS / éditeurs
+.DS_Store
+.idea/
+.vscode/
+data/interim/
+dbt/.user.yml
+*.tsbuildinfo
+# Fichiers fournis à la main (licences tierces), recopiés depuis ~/Downloads : non versionnés
+data/raw/
