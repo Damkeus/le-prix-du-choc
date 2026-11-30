@@ -13,7 +13,7 @@ La base Bruegel des aides publiques n'a pas d'URL de téléchargement stable : e
 
 import re
 
-from scripts._http import XLSX_MAGIC, XML_MAGIC, check_csv, check_magic, fetch, save
+from scripts._http import RAW_DIR, XLSX_MAGIC, XML_MAGIC, check_csv, check_magic, fetch, save
 
 INSEE_IDBANKS = {"001759970": "ipc_ensemble_base2015"}
 INSEE_URL = "https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/{idbank}?startPeriod=2018-01"
@@ -51,7 +51,9 @@ def download_kiel() -> None:
     content = fetch(url)
     check_magic(content, url, XLSX_MAGIC)
     save(content, "kiel", "Ukraine_Support_Tracker.xlsx")
-    print(f"    version Kiel : {url.rsplit('/', 1)[-1]}")
+    release = url.rsplit("/", 1)[-1]
+    (RAW_DIR / "kiel" / "VERSION.txt").write_text(release, encoding="utf-8")  # tracée dans l'export
+    print(f"    version Kiel : {release}")
 
 
 def main() -> None:

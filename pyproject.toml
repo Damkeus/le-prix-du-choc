@@ -29,3 +29,7 @@ pythonpath = ["."]
 [tool.ruff]
 line-length = 110
 target-version = "py312"
+
+[tool.ruff.lint.per-file-ignores]
+# Contrat du simulateur (docs/integration.md) : toute entrée invalide lève une ValueError au message en français
+"simulator/basket.py" = ["TRY004"]
