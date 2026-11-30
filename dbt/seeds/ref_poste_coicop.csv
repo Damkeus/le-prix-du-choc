@@ -1,0 +1,22 @@
+code_coicop,libelle,niveau,ordre
+CP00,Ensemble des prix,ensemble,0
+FOOD,"Alimentation, alcool et tabac",agregat_special,1
+NRG,Énergie,agregat_special,2
+IGD_NNRG,Biens industriels hors énergie,agregat_special,3
+SERV,Services,agregat_special,4
+CP01,Alimentation et boissons non alcoolisées,division,10
+CP02,Boissons alcoolisées et tabac,division,11
+CP03,Habillement et chaussures,division,12
+CP04,"Logement, eau, électricité, gaz et autres combustibles",division,13
+CP05,"Ameublement, équipement ménager et entretien",division,14
+CP06,Santé,division,15
+CP07,Transports,division,16
+CP08,Communications,division,17
+CP09,Loisirs et culture,division,18
+CP10,Enseignement,division,19
+CP11,Restaurants et hôtels,division,20
+CP12,Biens et services divers,division,21
+CP045,"Électricité, gaz et autres combustibles",detail_energie,30
+CP0451,Électricité,detail_energie,31
+CP0452,Gaz,detail_energie,32
+CP0722,Carburants et lubrifiants,detail_energie,33

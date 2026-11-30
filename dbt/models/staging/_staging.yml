@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_eurostat__hicp_index
+    columns:
+      - name: indice
+        data_tests: [not_null]
+  - name: stg_eurostat__hicp_weights
+    columns:
+      - name: ponderation_pm
+        data_tests: [not_null]
+  - name: stg_markets__ecb_fx
+    columns:
+      - name: periode
+        data_tests: [unique, not_null]
+      - name: usd_par_eur
+        data_tests: [not_null]
+  - name: stg_markets__pink_sheet
+    columns:
+      - name: periode
+        data_tests: [unique, not_null]
+  - name: stg_insee__cpi
+    columns:
+      - name: periode
+        data_tests: [unique, not_null]
+  - name: stg_bruegel__rows
+    columns:
+      - name: nom_en
+        data_tests: [not_null]
+  - name: stg_kiel__country_summary
+    columns:
+      - name: type_aide
+        data_tests: [not_null]

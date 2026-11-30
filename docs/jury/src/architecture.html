@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Architecture du pipeline</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Playfair+Display:wght@500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#0f0f22; --ink:#ece8f4; --soft:#c9c5d8; --dim:#9d99b6; --muted:#8583a3; --line:#2a2d4a; --ember:#f4a259; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; height: 900px; background: var(--bg); color: var(--ink); font-family: "Plus Jakarta Sans", sans-serif; padding: 56px 64px; }
+  h1 { font-family: "Playfair Display", serif; font-weight: 500; font-size: 40px; }
+  h1 em { color: var(--ember); font-style: italic; }
+  .sub { color: var(--dim); font-size: 18px; margin-top: 8px; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 34px; margin-top: 56px; position: relative; }
+  .box { border: 1px solid var(--line); border-radius: 18px; padding: 22px 20px; background: rgba(255,255,255,0.02); position: relative; min-height: 250px; }
+  .box.key { border-color: rgba(244,162,89,0.55); background: linear-gradient(135deg, rgba(244,162,89,0.12), rgba(244,162,89,0.03)); }
+  .box + .box::before { content: "→"; position: absolute; left: -28px; top: 92px; color: var(--ember); font-size: 26px; }
+  .step { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--ember); letter-spacing: 0.12em; }
+  .title { font-size: 24px; font-weight: 600; margin-top: 10px; }
+  .path { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); margin-top: 6px; }
+  ul { margin-top: 14px; padding-left: 18px; color: var(--soft); font-size: 15px; line-height: 1.55; }
+  .bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; margin-top: 46px; }
+  .bottom .box { min-height: 0; }
+  .bottom .box + .box::before { content: "⇄"; left: -26px; top: 30px; }
+  .foot { margin-top: 30px; color: var(--muted); font-size: 14px; font-family: "JetBrains Mono", monospace; }
+</style>
+</head>
+<body>
+  <h1>Le prix du choc · <em>architecture</em></h1>
+  <p class="sub">Des sources publiques au site statique : chaque étape est versionnée, testée et relançable en une commande.</p>
+  <div class="flow">
+    <div class="box"><p class="step">01 · SOURCES</p><p class="title">Données publiques</p><p class="path">scripts/download_*.py</p>
+      <ul><li>Eurostat (HICP, gaz, PIB, salaires)</li><li>Banque mondiale, BCE</li><li>INSEE, Ember</li><li>Bruegel, Kiel Institute</li><li>contrôle du format à chaque téléchargement</li></ul></div>
+    <div class="box"><p class="step">02 · EXTRACTION</p><p class="title">Tables longues</p><p class="path">scripts/extract_*.py → data/interim/</p>
+      <ul><li>aucune règle métier</li><li>une ligne = une observation</li><li>Pink Sheet, Kiel, Bruegel déroulés</li></ul></div>
+    <div class="box key"><p class="step">03 · DBT + DUCKDB</p><p class="title">Modèle en étoile (UML)</p><p class="path">staging → core → marts</p>
+      <ul><li>4 dimensions, 9 faits + 2 ajouts</li><li>clés et relations testées</li><li>tests métier : pondérations, contributions, INSEE ↔ Eurostat</li></ul></div>
+    <div class="box"><p class="step">04 · ANALYSES</p><p class="title">Python</p><p class="path">analysis/ · simulator/</p>
+      <ul><li>Spearman, OLS, atypiques</li><li>corrélations décalées + ADF</li><li>fusée et plume, k-means</li><li>simulateur de panier</li></ul></div>
+    <div class="box key"><p class="step">05 · CONTRAT</p><p class="title">JSON statique</p><p class="path">data/exports/energy_prices.json</p>
+      <ul><li>schéma versionné</li><li>phrases « À retenir » générées</li><li>reference_cases du simulateur</li></ul></div>
+  </div>
+  <div class="bottom">
+    <div class="box"><p class="step">PYTHON</p><p class="title">simulator.basket.simulate</p><ul><li>panier fixe, base décembre 2020</li><li>ValueError en français</li></ul></div>
+    <div class="box key"><p class="step">TYPESCRIPT · DASHBOARD REACT</p><p class="title">simulateBasket · Vercel</p><ul><li>identique au centime sur les cas de référence (vitest)</li><li>Recharts, GSAP, Three.js chargés à la demande</li></ul></div>
+  </div>
+  <p class="foot">Vidéo Remotion et dossier Word : lisent le même contrat, aucun chiffre saisi à la main.</p>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "prix-du-choc-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vidéo de présentation 20 s (Remotion). node_modules = lien vers moneyly_v2/video/node_modules (lecture seule) : ne jamais lancer npm install ici.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts PrixDuChocPitch out/prix-du-choc-pitch.mp4",
+    "still": "remotion still src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "remotionFrom": "../moneyly_v2/video/node_modules (remotion 4.0.477, @remotion/cli, google-fonts, shapes, zod-types)"
+}

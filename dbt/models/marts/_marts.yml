@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: mart_dependance_pays
+    description: "UE-27 : part du gaz russe 2021 (origine), mix 2021, pics et durée de l'inflation."
+    columns:
+      - name: code_pays
+        data_tests: [unique, not_null]
+      - name: pic_inflation_energie_pct
+        data_tests: [not_null]
+      - name: part_fossile_2021_pct
+        data_tests: [not_null]
+      - name: duree_au_dessus_5pct_mois
+        data_tests: [not_null]
+  - name: mart_panel_prix
+    description: "Pays × poste × mois : indice rebasé 2019-2020 = 100 et glissement annuel."
+    data_tests:
+      - unique_combination: {arguments: {columns: [code_pays, code_coicop, periode]}}
+    columns:
+      - name: indice_base_ref
+        data_tests: [not_null]
+  - name: mart_contributions
+    description: "Contributions exactes des 4 grands postes au glissement annuel (pp)."
+    data_tests:
+      - unique_combination: {arguments: {columns: [code_pays, periode, code_coicop]}}
+  - name: mart_aides_vs_inflation
+    description: "Aides Bruegel (planchers) en % du PIB 2022 face au pic et au cumul d'inflation."
+    columns:
+      - name: code_pays
+        data_tests: [unique, not_null]
+      - name: aides_menages_pct_pib
+        data_tests: [not_null]
+  - name: mart_pouvoir_achat
+    description: "Salaire réel trimestriel, écart au même trimestre de 2021."
+    data_tests:
+      - unique_combination: {arguments: {columns: [code_pays, periode]}}
+  - name: mart_marche_energie
+    description: "TTF et Brent en euros, rebasés 2019-2020 = 100, annotés des événements."
+    columns:
+      - name: periode
+        data_tests: [unique, not_null]
+  - name: mart_soutien_ukraine
+    description: "Contexte H5, descriptif : soutien bilatéral par type, M€ et % du PIB 2021."
+    data_tests:
+      - unique_combination: {arguments: {columns: [code_pays, type_aide]}}

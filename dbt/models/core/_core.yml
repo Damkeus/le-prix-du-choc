@@ -1,0 +1,200 @@
+version: 2
+
+# Modèle en étoile de docs/uml.pdf. Chaque PK : unique + not_null ; chaque clé composite : unique_combination ;
+# chaque FK de l'UML : relationships vers sa dimension.
+
+models:
+  - name: dim_pays
+    description: "Pays (UML) : UE-27 + agrégats EU27_2020 et EA20."
+    columns:
+      - name: code_pays
+        data_tests: [unique, not_null]
+      - name: nom
+        data_tests: [not_null]
+      - name: zone_euro
+        data_tests: [not_null]
+
+  - name: dim_mois
+    description: "Mois (UML) : date spine 2018-01 → 2024-12."
+    columns:
+      - name: periode
+        data_tests: [unique, not_null]
+      - name: annee
+        data_tests: [not_null]
+      - name: mois
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}}
+
+  - name: dim_poste_coicop
+    description: "PosteCOICOP (UML) : 21 postes ; ponderation = pondération UE-27 2021 (‰)."
+    columns:
+      - name: code_coicop
+        data_tests: [unique, not_null]
+      - name: libelle
+        data_tests: [not_null]
+      - name: ponderation
+        data_tests: [not_null]
+
+  - name: dim_source_elec
+    description: "SourceElec (UML) : 9 sources élémentaires Ember."
+    columns:
+      - name: code_source
+        data_tests: [unique, not_null]
+      - name: renouvelable
+        data_tests: [not_null]
+
+  - name: fct_indice_prix
+    description: "IndicePrix (UML) : pays × mois × poste."
+    data_tests:
+      - unique_combination: {arguments: {columns: [code_pays, periode, code_coicop]}}
+    columns:
+      - name: code_pays
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_pays'), field: code_pays}}
+      - name: periode
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_mois'), field: periode}}
+      - name: code_coicop
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_poste_coicop'), field: code_coicop}}
+      - name: indice
+        data_tests: [not_null]
+
+  - name: fct_ponderation
+    description: "Ajout : pondérations HICP pays × année × poste (‰)."
+    data_tests:
+      - unique_combination: {arguments: {columns: [code_pays, annee, code_coicop]}}
+    columns:
+      - name: code_pays
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_pays'), field: code_pays}}
+      - name: code_coicop
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_poste_coicop'), field: code_coicop}}
+      - name: ponderation_pm
+        data_tests: [not_null]
+
+  - name: fct_consommation
+    description: "Consommation (UML), grain annuel rattaché à janvier."
+    data_tests:
+      - unique_combination: {arguments: {columns: [code_pays, periode, code_coicop]}}
+    columns:
+      - name: code_pays
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_pays'), field: code_pays}}
+      - name: periode
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_mois'), field: periode}}
+      - name: code_coicop
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_poste_coicop'), field: code_coicop}}
+      - name: frequence
+        data_tests:
+          - accepted_values: {arguments: {values: ["A"]}}
+
+  - name: fct_import_gaz
+    description: "ImportGaz (UML) : pays × mois × partenaire frontière."
+    data_tests:
+      - unique_combination: {arguments: {columns: [code_pays, periode, partenaire]}}
+    columns:
+      - name: code_pays
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_pays'), field: code_pays}}
+      - name: periode
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_mois'), field: periode}}
+      - name: volume_mm3
+        data_tests: [not_null]
+
+  - name: fct_import_gaz_origine
+    description: "Complément ImportGaz : annuel par pays d'origine."
+    data_tests:
+      - unique_combination: {arguments: {columns: [code_pays, annee, partenaire]}}
+    columns:
+      - name: code_pays
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_pays'), field: code_pays}}
+
+  - name: fct_mix_electrique
+    description: "MixElectrique (UML) : pays × année × source."
+    data_tests:
+      - unique_combination: {arguments: {columns: [code_pays, annee, code_source]}}
+    columns:
+      - name: code_pays
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_pays'), field: code_pays}}
+      - name: code_source
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_source_elec'), field: code_source}}
+      - name: generation_twh
+        data_tests: [not_null]
+
+  - name: fct_aide_publique
+    description: "AidePublique (UML) : une ligne par mesure Bruegel."
+    columns:
+      - name: id_mesure
+        data_tests: [unique, not_null]
+      - name: code_pays
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_pays'), field: code_pays}}
+      - name: cible
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [menages, entreprises, menages_et_entreprises, energeticiens, non_precise]
+
+  - name: fct_soutien_ukraine
+    description: "SoutienUkraine (UML) : allocations bilatérales par type, M€."
+    data_tests:
+      - unique_combination: {arguments: {columns: [code_pays, type_aide]}}
+    columns:
+      - name: code_pays
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_pays'), field: code_pays}}
+      - name: type_aide
+        data_tests:
+          - accepted_values: {arguments: {values: [financier, humanitaire, militaire]}}
+
+  - name: fct_pib
+    description: "PIB (UML), grain trimestriel rattaché au 1er mois."
+    data_tests:
+      - unique_combination: {arguments: {columns: [code_pays, periode]}}
+    columns:
+      - name: code_pays
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_pays'), field: code_pays}}
+      - name: periode
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_mois'), field: periode}}
+      - name: valeur_meur
+        data_tests: [not_null]
+
+  - name: fct_salaire
+    description: "Salaire (UML), grain trimestriel rattaché au 1er mois."
+    data_tests:
+      - unique_combination: {arguments: {columns: [code_pays, periode]}}
+    columns:
+      - name: code_pays
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_pays'), field: code_pays}}
+      - name: periode
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_mois'), field: periode}}
+
+  - name: fct_prix_gaz_marche
+    description: "PrixGazMarche (UML) : TTF en €/MWh, Brent en €/bbl."
+    columns:
+      - name: periode
+        data_tests:
+          - unique
+          - not_null
+          - relationships: {arguments: {to: ref('dim_mois'), field: periode}}
+      - name: prix_ttf_eur_mwh
+        data_tests: [not_null]
+      - name: prix_brent_eur_bbl
+        data_tests: [not_null]

@@ -1,0 +1,30 @@
+code_pays,nom,nom_en,iso3,zone_euro,est_agregat,origine_gaz_masquee,pays_focus,lat,lon
+AT,Autriche,Austria,AUT,true,false,true,false,47.6,14.1
+BE,Belgique,Belgium,BEL,true,false,false,false,50.6,4.6
+BG,Bulgarie,Bulgaria,BGR,false,false,false,false,42.7,25.3
+HR,Croatie,Croatia,HRV,true,false,true,false,45.1,15.6
+CY,Chypre,Cyprus,CYP,true,false,false,false,35.0,33.2
+CZ,Tchéquie,Czechia,CZE,false,false,false,false,49.8,15.5
+DK,Danemark,Denmark,DNK,false,false,true,false,56.0,10.0
+EE,Estonie,Estonia,EST,true,false,false,false,58.7,25.5
+FI,Finlande,Finland,FIN,true,false,false,false,64.5,26.0
+FR,France,France,FRA,true,false,false,true,46.6,2.4
+DE,Allemagne,Germany,DEU,true,false,false,true,51.1,10.4
+EL,Grèce,Greece,GRC,true,false,false,false,39.1,22.0
+HU,Hongrie,Hungary,HUN,false,false,false,false,47.2,19.4
+IE,Irlande,Ireland,IRL,true,false,false,false,53.2,-8.1
+IT,Italie,Italy,ITA,true,false,false,true,42.8,12.6
+LV,Lettonie,Latvia,LVA,true,false,false,false,56.9,24.8
+LT,Lituanie,Lithuania,LTU,true,false,false,false,55.2,23.9
+LU,Luxembourg,Luxembourg,LUX,true,false,false,false,49.8,6.1
+MT,Malte,Malta,MLT,true,false,false,false,35.9,14.4
+NL,Pays-Bas,Netherlands,NLD,true,false,false,false,52.2,5.5
+PL,Pologne,Poland,POL,false,false,false,true,52.1,19.4
+PT,Portugal,Portugal,PRT,true,false,false,false,39.6,-8.0
+RO,Roumanie,Romania,ROU,false,false,false,false,45.9,25.0
+SK,Slovaquie,Slovakia,SVK,true,false,false,false,48.7,19.7
+SI,Slovénie,Slovenia,SVN,true,false,true,false,46.1,14.8
+ES,Espagne,Spain,ESP,true,false,false,true,40.2,-3.6
+SE,Suède,Sweden,SWE,false,false,false,false,62.0,15.0
+EU27_2020,Union européenne (27),European Union,,false,true,false,false,,
+EA20,Zone euro (20),Euro area,,true,true,false,false,,
