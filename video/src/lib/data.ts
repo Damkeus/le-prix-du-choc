@@ -24,8 +24,9 @@ export const KEY = DATA.a_retenir.chiffres_cles;
 
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 export const fmtMonth = (p: string): string => `${MONTHS[Number(p.slice(5, 7)) - 1]} ${p.slice(0, 4)}`;
+/** Nombre à la française : virgule décimale et vrai signe moins (−), pas le trait d'union. */
 export const fmtNum = (v: number, digits = 1): string =>
-  v.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  v.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits }).replace(/^[-\u2212]/, "−");
 
 export const countryName = (code: string): string => DATA.pays.find((p) => p.code_pays === code)?.nom ?? code;
 

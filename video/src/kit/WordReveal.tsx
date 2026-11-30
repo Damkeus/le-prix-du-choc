@@ -5,6 +5,8 @@ import { EASE, span } from "../lib/anim";
 interface Word {
   text: string;
   style?: React.CSSProperties;
+  /** Image d'apparition propre au mot (calée sur la voix off) ; sinon at + i * step. */
+  at?: number;
 }
 
 /** Mots révélés de bas en haut avec un flou qui se dissipe (signature de la landing Orium). */
@@ -18,7 +20,8 @@ export const WordReveal: React.FC<{ words: Word[]; at: number; step?: number; st
   return (
     <span style={{ display: "inline-flex", flexWrap: "wrap", justifyContent: "center", gap: "0 0.28em", ...style }}>
       {words.map((w, i) => {
-        const t = span(f, at + i * step, at + i * step + 26, EASE.outExpo);
+        const start = w.at ?? at + i * step;
+        const t = span(f, start, start + 22, EASE.outExpo);
         return (
           <span key={i} style={{ display: "inline-block", overflow: "hidden", paddingBottom: "0.12em" }}>
             <span

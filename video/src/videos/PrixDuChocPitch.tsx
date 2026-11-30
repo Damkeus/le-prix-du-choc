@@ -1,48 +1,56 @@
 import React from "react";
-import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { Captions } from "../kit/Captions";
 import { EmberNight } from "../kit/EmberNight";
 import { EASE, span } from "../lib/anim";
+import { DURATION_FRAMES, FPS, TIMELINE, VOICE_FILE } from "../lib/voice";
 import { S1Question } from "../scenes/S1Question";
-import { S2Shock } from "../scenes/S2Shock";
-import { S3Inflation } from "../scenes/S3Inflation";
-import { S4TwoBills } from "../scenes/S4TwoBills";
-import { S5Pipeline } from "../scenes/S5Pipeline";
-import { S6Outro } from "../scenes/S6Outro";
+import { S2Dependence } from "../scenes/S2Dependence";
+import { S3Shock } from "../scenes/S3Shock";
+import { S4Inflation } from "../scenes/S4Inflation";
+import { S5TwoBills } from "../scenes/S5TwoBills";
+import { S6Pipeline } from "../scenes/S6Pipeline";
+import { S7Final } from "../scenes/S7Final";
 
-export const PRIX_DU_CHOC_PITCH = { fps: 30, durationInFrames: 600, width: 1920, height: 1080 } as const;
+export const PRIX_DU_CHOC_PITCH = { fps: FPS, durationInFrames: DURATION_FRAMES, width: 1920, height: 1080 } as const;
 
-const FADE = 10;
-/** Découpage du storyboard (chaque scène chevauche la suivante de FADE images). */
+const FADE = 12;
+/** Une scène par passage de la voix off ; bornes tirées du minutage des mots (lib/voice.ts). */
 const SCENES = [
-  { from: 0, to: 96, C: S1Question },
-  { from: 86, to: 216, C: S2Shock },
-  { from: 206, to: 336, C: S3Inflation },
-  { from: 326, to: 456, C: S4TwoBills },
-  { from: 446, to: 546, C: S5Pipeline },
-  { from: 536, to: 600, C: S6Outro },
+  { t: TIMELINE.question, C: S1Question },
+  { t: TIMELINE.dependance, C: S2Dependence },
+  { t: TIMELINE.choc, C: S3Shock },
+  { t: TIMELINE.inflation, C: S4Inflation },
+  { t: TIMELINE.factures, C: S5TwoBills },
+  { t: TIMELINE.pipeline, C: S6Pipeline },
+  { t: TIMELINE.final, C: S7Final },
 ];
 
-const SceneShell: React.FC<{ length: number; last: boolean; children: React.ReactNode }> = ({ length, last, children }) => {
+const SceneShell: React.FC<{ length: number; first: boolean; last: boolean; children: React.ReactNode }> = ({ length, first, last, children }) => {
   const f = useCurrentFrame();
-  const fadeIn = span(f, 0, FADE, EASE.outCubic);
+  const fadeIn = first ? 1 : span(f, 0, FADE, EASE.outCubic);
   const fadeOut = last ? 1 : 1 - span(f, length - FADE, length, EASE.inOutCubic);
-  const zoom = 1.035 - 0.035 * span(f, 0, length, EASE.outCubic);
+  const zoom = 1.03 - 0.03 * span(f, 0, length, EASE.outCubic);
   return <AbsoluteFill style={{ opacity: Math.min(fadeIn, fadeOut), transform: `scale(${zoom})` }}>{children}</AbsoluteFill>;
 };
 
-/** Vidéo 20 s (16:9) : question -> dépendance et choc -> inflation -> deux factures -> pipeline -> signature. */
-export const PrixDuChocPitch: React.FC = () => {
-  const { durationInFrames } = useVideoConfig();
-  return (
-    <AbsoluteFill>
-      <EmberNight />
-      {SCENES.map(({ from, to, C }, i) => (
-        <Sequence key={i} from={from} durationInFrames={Math.min(to, durationInFrames) - from}>
-          <SceneShell length={to - from} last={i === SCENES.length - 1}>
+/** Vidéo de présentation avec voix off (≈ 53 s) : chaque scène suit la phrase que la voix prononce. */
+export const PrixDuChocPitch: React.FC = () => (
+  <AbsoluteFill>
+    <EmberNight />
+    <Audio src={staticFile(VOICE_FILE)} />
+    {SCENES.map(({ t, C }, i) => {
+      // Chaque scène démarre FADE/2 images avant sa phrase et finit FADE/2 après : fondu enchaîné centré sur la respiration
+      const from = Math.max(0, Math.round(t.start * FPS) - (i === 0 ? 0 : FADE / 2));
+      const to = Math.min(DURATION_FRAMES, Math.round(t.end * FPS) + (i === SCENES.length - 1 ? 0 : FADE / 2));
+      return (
+        <Sequence key={i} from={from} durationInFrames={to - from}>
+          <SceneShell length={to - from} first={i === 0} last={i === SCENES.length - 1}>
             <C />
           </SceneShell>
         </Sequence>
-      ))}
-    </AbsoluteFill>
-  );
-};
+      );
+    })}
+    <Captions />
+  </AbsoluteFill>
+);

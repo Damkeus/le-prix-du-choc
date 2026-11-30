@@ -3,28 +3,40 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { BR, FONT } from "../brand/prixduchoc";
 import { WordReveal } from "../kit/WordReveal";
 import { EASE, rgba, rise, span } from "../lib/anim";
+import { TIMELINE, cue, frameIn } from "../lib/voice";
 
-/** 0-3 s : 24 février 2022, la question apparaît. */
+const at = frameIn(TIMELINE.question.start);
+const QUESTION = ["notre", "dépendance", "au", "gaz", "russe", "a-t-elle", "fait", "nos", "prix"];
+
+/** 0-11 s : la date, l'invasion, puis la question, mot à mot au rythme de la voix. */
 export const S1Question: React.FC = () => {
   const f = useCurrentFrame();
-  const rule = span(f, 4, 30, EASE.outExpo);
+  const rule = span(f, at(cue("février")), at(cue("La")), EASE.outExpo);
+  const dimTop = 1 - 0.55 * span(f, at(cue("notre")) - 10, at(cue("notre")) + 20, EASE.outCubic);
+  let after = cue("notre") - 0.01;
+  const words = QUESTION.map((w) => {
+    const start = cue(w, after);
+    after = start + 0.01;
+    const accent = w === "nos" || w === "prix";
+    return {
+      text: w === "prix" ? "prix ?" : w,
+      at: at(start),
+      style: accent ? { fontFamily: FONT.serifItalic, fontStyle: "italic", color: BR.ember } : undefined,
+    };
+  });
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 160px" }}>
-      <div style={{ ...rise(f, 0, 18, 18), fontFamily: FONT.mono, fontSize: 30, letterSpacing: "0.34em", color: BR.ember }}>
-        24 FÉVRIER 2022
+      <div style={{ opacity: dimTop }}>
+        <div style={{ ...rise(f, at(cue("Vingt-quatre")), 18, 30), fontFamily: FONT.mono, fontSize: 34, letterSpacing: "0.34em", color: BR.ember }}>
+          24 FÉVRIER 2022
+        </div>
+        <div style={{ width: 640 * rule, height: 2, margin: "28px auto 30px", background: `linear-gradient(90deg, transparent, ${rgba(BR.ember, 0.8)}, transparent)` }} />
+        <div style={{ ...rise(f, at(cue("La")), 20, 34), fontFamily: FONT.serif, fontSize: 64, color: BR.soft }}>
+          La Russie envahit l'Ukraine.
+        </div>
       </div>
-      <div style={{ width: 520 * rule, height: 2, margin: "26px 0 40px", background: `linear-gradient(90deg, transparent, ${rgba(BR.ember, 0.8)}, transparent)` }} />
-      <div style={{ fontFamily: FONT.serif, fontSize: 104, lineHeight: 1.08, color: BR.ink }}>
-        <WordReveal
-          at={12}
-          step={4}
-          words={[
-            { text: "La" }, { text: "dépendance" }, { text: "au" }, { text: "gaz" }, { text: "russe" },
-            { text: "a-t-elle" }, { text: "fait" },
-            { text: "nos", style: { fontFamily: FONT.serifItalic, fontStyle: "italic", color: BR.ember } },
-            { text: "prix ?", style: { fontFamily: FONT.serifItalic, fontStyle: "italic", color: BR.ember } },
-          ]}
-        />
+      <div style={{ marginTop: 70, minHeight: 240, fontFamily: FONT.serif, fontSize: 96, lineHeight: 1.1, color: BR.ink }}>
+        <WordReveal at={0} words={words} />
       </div>
     </AbsoluteFill>
   );
