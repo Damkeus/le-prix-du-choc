@@ -1,143 +1,84 @@
-# Prix à la consommation et guerre en Ukraine
+# Le prix du choc : guerre en Ukraine, énergie et prix à la consommation
 
-> *Consumer Prices & the War in Ukraine*. Projet d'analyse de données Le Wagon, de l'idée à la Demo Day.
+> **Entre janvier 2021 et décembre 2024, la dépendance énergétique des pays européens à la Russie explique-t-elle l'ampleur et la durée de la hausse des prix à la consommation, et les aides publiques ont-elles protégé le pouvoir d'achat des ménages ?**
 
-Ce README cadre le projet. Il reprend la méthode du guide Le Wagon (« Guide du Projet, de l'Idée à la Demo Day ») et l'applique à notre sujet : **comment la guerre en Ukraine, déclenchée le 24 février 2022, s'est répercutée sur les prix payés par les consommateurs.**
+Projet de fin de bootcamp data (Le Wagon). Données publiques uniquement, UE-27, cinq pays au cœur du récit : France, Allemagne, Italie, Espagne, Pologne.
 
----
+- **Site** : à venir (déploiement Vercel, phase 8)
+- **Dossier jury** (choix, méthode, résultats, limites) : [`docs/jury/DOSSIER_JURY.md`](docs/jury/DOSSIER_JURY.md)
+- **Dossier jury en Word** : [`docs/jury/Dossier_Jury_Le_Prix_Du_Choc.docx`](docs/jury/Dossier_Jury_Le_Prix_Du_Choc.docx) (généré par `scripts/build_dossier_docx.js`)
+- **Vidéo 53 s avec voix off** : [`docs/jury/prix-du-choc-pitch.mp4`](docs/jury/prix-du-choc-pitch.mp4)
+- **Contrat d'intégration** : [`docs/integration.md`](docs/integration.md)
+- **Cadrage Le Wagon** : [`docs/cadrage.md`](docs/cadrage.md) · **Plan des slides** : [`docs/jury/plan_slides.md`](docs/jury/plan_slides.md)
 
-## 1. Le sujet en une phrase
+## Ce que disent les données
 
-Mesurer, produit par produit et pays par pays, la manière dont les chocs nés de la guerre (énergie, céréales, engrais) se sont transmis aux prix à la consommation. Puis restituer ces résultats dans un dashboard qui raconte une histoire.
+- Le gaz européen (TTF) a culminé à **236 €/MWh** en août 2022, **19,5 fois** sa moyenne 2019-2020 ; l'inflation de la zone euro a atteint **10,6 %**.
+- La part de gaz russe en 2021 **n'explique pas le pic d'inflation de l'énergie** (ρ = −0,07). Elle accompagne une inflation plus forte et plus longue, mais ce lien disparaît dans la seule zone euro.
+- **La formation des prix fait la différence** : l'électricité espagnole suit le marché le mois même, l'allemande avec 11 mois de décalage, la française est déconnectée par le bouclier (hausse lissée et repoussée).
+- **Fusée et plume** : le TTF a effacé 81 % de sa hausse, l'énergie au détail 18 %, l'alimentation et les services rien.
+- Les aides (0,2 à 4,6 % du PIB) ne sont pas liées au pic ; **le salaire réel a reculé dans 24 pays sur 25**.
 
-## 2. Problématique SMART
+## Données
 
-> **Entre janvier 2021 et décembre 2024, quels postes de l'indice des prix à la consommation ont le plus réagi aux chocs de prix de l'énergie et des matières premières agricoles liés à la guerre en Ukraine, avec quel délai, et la France s'en est-elle mieux sortie que ses voisins européens ?**
+Eurostat (HICP, pondérations, importations de gaz par origine, PIB, salaires), Banque mondiale (Pink Sheet : TTF, Brent), BCE (change), INSEE (IPC), Ember (production électrique), Bruegel (aides, déposé à la main), Kiel Institute (soutien à l'Ukraine). Inventaire, pièges et écarts avec le modèle UML : [`docs/donnees.md`](docs/donnees.md) et [`docs/modele_donnees.md`](docs/modele_donnees.md).
 
-| Critère | Comment on le respecte |
-|---|---|
-| **Spécifique** | Postes de l'IPC (alimentation, énergie, services, biens manufacturés) face à des chocs identifiés (gaz, pétrole, blé, engrais) |
-| **Mesurable** | Variations annuelles en %, contribution de chaque poste à l'inflation, délai de transmission en mois |
-| **Atteignable** | Uniquement des données publiques, mensuelles et gratuites (voir §4) |
-| **Réaliste** | Analyse descriptive et corrélationnelle. Le modèle causal reste une piste optionnelle |
-| **Temporellement défini** | Fenêtre 2021-01 → 2024-12, avec 2019-2020 comme période de référence |
+## Méthode (résumé)
 
-Sous-questions possibles (on en garde 2 ou 3 après le vote) :
-- **Transmission :** combien de mois séparent un pic du blé ou du gaz sur les marchés d'un pic du prix en rayon ?
-- **Asymétrie :** les prix à la consommation ont-ils baissé aussi vite que les matières premières (effet « fusée et plume ») ?
-- **Comparaison :** la France, avec son bouclier tarifaire, face à l'Allemagne, l'Italie, l'Espagne et la Pologne.
-- **Ménages :** quels profils de ménages (revenu, territoire) ont subi la plus forte inflation « ressentie » ?
+1. **Vérifier avant de promettre** : TTF ≠ Henry Hub, importations mensuelles comptées au transit, origine masquée pour 4 pays. La méthode suit les données.
+2. **Modèle en étoile** (UML : 4 dimensions, 9 faits) dans dbt + DuckDB, 98 tests dont 9 tests métier (pondérations, contributions = inflation publiée, IPC INSEE ≈ HICP Eurostat).
+3. **Liens entre pays** : ρ de Spearman, droite simple, pays atypiques, contrôle zone euro ; **transmission** par corrélations décalées (k = 0 à 12) avec test ADF.
+4. **Contributions exactes** de l'énergie, de l'alimentation, des biens et des services ; **salaire réel** au même trimestre de 2021 ; **5 profils de pays** par k-means à règle écrite.
+5. **Un contrat JSON unique** lu par le dashboard, la vidéo et le dossier ; simulateur en Python et TypeScript, identiques au centime sur les cas de référence.
 
-## 3. Le pitch (5 min)
-
-1. **Le problème (pourquoi ?)** : en 2022-2023, l'inflation a atteint en Europe des niveaux inédits depuis les années 1980. Les ménages l'ont surtout ressentie sur l'alimentation et l'énergie, deux marchés où la Russie et l'Ukraine pèsent lourd.
-2. **Notre solution data (comment ?)** : relier les séries de matières premières aux séries de prix à la consommation, mesurer les délais et les amplitudes, puis comparer les pays.
-3. **L'impact (quels bénéfices ?)** : comprendre ce qui a vraiment fait monter les prix, quelles politiques ont amorti le choc et quels signaux surveiller lors d'une prochaine crise.
-
-## 4. Sources de données
-
-Toutes sont publiques. À vérifier en phase 1, avant de figer le sujet : la disponibilité des séries, leur fréquence et leur couverture.
-
-| Source | Ce qu'on y prend | Fréquence |
-|---|---|---|
-| **INSEE**, IPC (base 2015) | Indice des prix à la consommation France, détail par poste (COICOP) | Mensuelle |
-| **Eurostat**, IPCH / HICP (`prc_hicp_midx`, `prc_hicp_manr`) | Inflation harmonisée, comparable entre pays de l'UE | Mensuelle |
-| **FAO**, Food Price Index | Prix mondiaux des céréales, huiles, produits laitiers, viande, sucre | Mensuelle |
-| **Banque mondiale**, Commodity Prices (« Pink Sheet ») | Blé, maïs, huile de tournesol, engrais, gaz naturel Europe, pétrole | Mensuelle |
-| **FRED / EIA** | Prix du Brent | Journalière → agrégée au mois |
-| **BCE / Banque de France** | Taux directeurs, anticipations d'inflation (contexte) | Mensuelle |
-| **ACLED / chronologie manuelle** | Dates clés du conflit (invasion, corridor céréalier, sanctions, fin de l'accord céréalier) | Événementielle |
-
-Contrôles qualité à mener sur chaque source (étape 2 du guide) :
-- **Complétude :** pas de mois manquants sur la fenêtre étudiée.
-- **Cohérence :** même base d'indice, mêmes unités, devises converties (USD → EUR).
-- **Exactitude :** croisement INSEE ↔ Eurostat pour la France.
-- **Pertinence :** chaque série répond à une sous-question précise.
-
-## 5. Architecture du projet
+## Structure
 
 ```
-Sources publiques (INSEE, Eurostat, FAO, Banque mondiale, FRED)
-        │  scripts d'extraction reproductibles
-        ▼
-Données brutes  ──►  Pipeline de traitement (nettoyage, harmonisation, mise en base mensuelle)
-                              │
-                              ▼
-                     Modèles & analyses (EDA, corrélations décalées, comparaisons pays)
-                              │
-                              ▼
-                     Produit final : dashboard interactif
+scripts/      téléchargement, extraction, export JSON, figures et dossier Word
+dbt/          seeds, staging, core (modèle UML), marts, 98 tests (DuckDB)
+analysis/     dépendance, transmission, asymétrie, aides, profils, Ukraine
+simulator/    simulateur de panier (contrat Python) et profils types
+tests/        pytest
+data/exports/ energy_prices.json : le contrat statique (versionné)
+dashboard/    React 19 + Vite + Tailwind 4, Recharts, GSAP, Three.js
+video/        Remotion : vidéo 53 s, voix off ElevenLabs calée au mot près
+docs/         cadrage, données, modèle, intégration, dossier jury
 ```
 
-Arborescence de départ proposée :
+## Relancer de zéro
 
+Prérequis : Python 3.12, [uv](https://docs.astral.sh/uv/), Node 22 ou plus, pnpm, Chrome (figures), `pdftoppm` (poppler). Déposer le fichier Bruegel dans `data/raw/manual/` (voir `scripts/check_manual.py`).
+
+```bash
+uv sync                                                # environnement Python
+uv run python -m scripts.download_eurostat             # 10 jeux Eurostat -> data/raw/eurostat/
+uv run python -m scripts.download_markets              # Pink Sheet + change BCE
+uv run python -m scripts.download_others               # INSEE, Ember, Kiel
+uv run python -m scripts.check_manual                  # vérifie le fichier Bruegel
+uv run python -m scripts.extract_eurostat && uv run python -m scripts.extract_markets && uv run python -m scripts.extract_others
+cd dbt && uv run dbt build --profiles-dir . && cd ..   # staging + core + marts + 98 tests
+uv run python -m scripts.export_energy_prices          # -> data/exports/ et dashboard/public/data/
+uv run pytest -q                                       # 46 tests Python
 ```
-.
-├── data/
-│   ├── raw/          # fichiers téléchargés, jamais modifiés à la main
-│   ├── interim/      # données nettoyées
-│   └── processed/    # tables prêtes pour l'analyse et le dashboard
-├── scripts/          # téléchargement et extraction
-├── notebooks/        # EDA et analyses exploratoires
-├── analysis/         # code d'analyse réutilisable
-├── dashboard/        # produit final
-├── docs/             # notes, sources, décisions
-└── README.md
+
+Dashboard :
+
+```bash
+cd dashboard && pnpm install && pnpm test && pnpm dev  # 25 tests vitest (parité Python <-> TypeScript)
 ```
 
-## 6. Déroulé du projet, en 4 phases
+Vidéo (le dossier `node_modules` est un lien vers une installation Remotion existante ; voir `video/package.json`) :
 
-### Phase 1 : l'étincelle de l'idée (6 semaines)
-| Étape | Livrable |
-|---|---|
-| 1. Recherche d'idées et thématiques | Sujet retenu : prix à la consommation × guerre en Ukraine |
-| 2. Disponibilité et qualité des données | Inventaire des sources (§4) avec un premier téléchargement de chacune |
-| 3. Problématique SMART et enrichissement | Problématique (§2) validée et données complémentaires identifiées. On itère jusqu'à un cadrage net |
-| 4. Pitch | Présentation de 5 min : problème → solution data → impact |
-| 5. Vote et formation des équipes | Équipe constituée, rôles répartis |
+```bash
+cd video && npx remotion render src/index.ts PrixDuChocPitch out/prix-du-choc-pitch.mp4
+```
 
-### Phase 2 : la structuration (début des semaines projet)
-| Étape | Livrable |
-|---|---|
-| 6. Architecture et Kanban | Architecture (§5) en place. Kanban *À faire / En cours / Terminé* partagé |
-| 7. Daily stand-up | Point quotidien de 10-15 min : ce que j'ai fait, ce que je vais faire, mes blocages |
+Dossier jury (figures puis Word) :
 
-### Phase 3 : l'exécution (semaines projet)
-| Étape | Livrable |
-|---|---|
-| 8. Traitement et exploration (EDA) | Nettoyage (valeurs manquantes, doublons), transformation (rebasage, glissements annuels), premiers graphiques, corrélations. **Compter environ 80 % du temps ici.** |
-| 9. Premier jet d'analyse (fin de semaine 1) | Première version : séries alignées avec les dates du conflit. Évaluation, retours, amélioration |
-| 10. Techniques avancées *(si nécessaire)* | Corrélations décalées, régression, décomposition saisonnière, éventuellement un modèle de prévision ou un clustering de pays |
-| 11. Affinage du dashboard | Visualisations claires et UX intuitive : le dashboard est la vitrine du travail |
+```bash
+pnpm install && pnpm figures && pdftoppm -png -r 110 -singlefile docs/uml.pdf docs/jury/modele_donnees && pnpm dossier
+```
 
-### Phase 4 : la communication (semaines finales)
-| Étape | Livrable |
-|---|---|
-| 12. Storytelling et répétitions | Récit en 4 temps : **Problème → Démarche → Découvertes clés → Recommandations** |
-| 13. Répétition finale et Demo Day | Démo d'environ 10 min, chronométrée et répétée |
+## Limites
 
-## 7. Pistes d'analyse
-
-- **Frise des chocs :** les matières premières et l'IPC sur un même axe temporel, annotés des événements du conflit.
-- **Contributions à l'inflation :** la part de l'énergie, de l'alimentation, des services et des produits manufacturés, mois par mois.
-- **Délai de transmission :** corrélation entre la matière première à *t* et le poste de l'IPC à *t + k*, pour k = 0 à 12 mois.
-- **Comparaison européenne :** l'IPCH de la France face à celui de ses voisins, mis en regard des mesures de soutien (bouclier tarifaire, remises carburant).
-- **Effet « fusée et plume » :** vitesse de la hausse face à vitesse de la baisse.
-
-⚠️ **Prudence méthodologique :** une corrélation ne prouve pas que la guerre a causé une hausse. D'autres facteurs pèsent en même temps : la reprise post-Covid, les tensions sur les chaînes logistiques, les politiques monétaires. Il faut les nommer à l'oral.
-
-## 8. Critères d'une soutenance réussie
-
-Par ordre d'importance, selon le guide :
-1. **Clarté du storytelling** : raconter une histoire, pas aligner des chiffres.
-2. **Qualité des visualisations** : chaque graphique répond à une question.
-3. **Confiance et élocution.**
-4. **Gestion des questions** : anticiper les objections (causalité, autres facteurs, choix des pays).
-
-## 9. Après la Demo Day
-
-Chaque analyse ouvre de nouvelles questions. Exemples de prolongements : mettre à jour les données en continu, étendre l'étude aux pays hors UE, croiser avec les salaires pour mesurer le pouvoir d'achat réel.
-
----
-
-*Source de la méthode : Le Wagon, « Guide du Projet, de l'Idée à la Demo Day » (Prezi).*
+Corrélation n'est pas causalité : reprise post-Covid, chaînes logistiques, politique monétaire de la BCE, change EUR/USD et sécheresse 2022 jouent en même temps. 27 pays, c'est peu ; le lien dépendance ↔ durée est confondu par l'Europe centrale et orientale. Les aides Bruegel s'arrêtent en janvier 2023 (planchers). Les profils types du simulateur sont des hypothèses écrites, étiquetées « simulé ». Le détail est dans le dossier jury, §10.

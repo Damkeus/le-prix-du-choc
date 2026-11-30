@@ -1,0 +1,12 @@
+{
+  "name": "energie-prix-ukraine-tools",
+  "private": true,
+  "description": "Outils Node du dépôt (génération du dossier jury en Word). Le dashboard et la vidéo ont leurs propres package.json.",
+  "scripts": {
+    "dossier": "node scripts/build_dossier_docx.js docs/jury/DOSSIER_JURY.md docs/jury/frame-deux-factures.png docs/jury/Dossier_Jury_Le_Prix_Du_Choc.docx",
+    "figures": "node scripts/render_jury_figures.mjs"
+  },
+  "devDependencies": {
+    "docx": "^9.5.0"
+  }
+}
