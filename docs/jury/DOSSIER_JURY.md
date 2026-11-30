@@ -263,7 +263,7 @@ Une **scène Three.js unique**, fixée derrière toute la page, change de forme 
 | Profils | cinq amas | taille de chaque profil k-means |
 | Méthode, coulisses | une grille | — |
 
-Autour : un **rail** à gauche (un fil qui se remplit au défilement, un nœud par chapitre), un **scrollytelling du choc** (le graphique reste épinglé, chaque cran de défilement avance d'un mois, les événements du conflit apparaissent à leur date), des titres révélés mot à mot et des contenus dévoilés par rideau (GSAP ScrollTrigger), un bandeau des chiffres clés, un curseur lumineux (souris seulement), des cartes qui s'inclinent sous le pointeur, et le **flux du gaz russe** (deuxième scène Three.js) dans « La dépendance ». L'intensité du fond baisse derrière les graphiques denses : la lecture passe avant l'effet.
+Autour : un **rail** à gauche (un fil qui se remplit au défilement, un nœud par chapitre), un **scrollytelling du choc** (le graphique reste épinglé, chaque cran de défilement avance d'un mois, les événements du conflit apparaissent à leur date), des titres révélés mot à mot et des contenus dévoilés par rideau (GSAP ScrollTrigger), un bandeau des chiffres clés, un curseur lumineux (souris seulement), des cartes qui s'inclinent sous le pointeur, et le **flux du gaz russe** (deuxième scène Three.js) dans « La dépendance », posé sur une carte de l'Europe (contours Natural Earth 1:50 m, projetés hors navigateur avec la même projection que la scène 3D) où chaque pays de l'UE est coloré selon sa part de gaz russe de l'année affichée et les pays à origine masquée sont hachurés. L'intensité du fond baisse derrière les graphiques denses : la lecture passe avant l'effet.
 
 ### Sous le capot
 
