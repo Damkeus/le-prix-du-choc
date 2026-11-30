@@ -248,12 +248,26 @@ Problème → Démarche → Découvertes → Recommandations :
 - **Écarts** : rouge au-dessus, vert en dessous, toujours avec une flèche et un signe.
 - **Mise en page éditoriale** : en-têtes collants à gauche, contenu à droite.
 
-### Animations : un rôle chacune
+### Le fil directeur : le voyage d'une molécule de gaz
 
-| Élément | Technologie | Ce qu'il raconte |
+Une **scène Three.js unique**, fixée derrière toute la page, change de forme à chaque chapitre ; un shader mélange six formes précalculées :
+
+| Chapitre | Forme du gaz | Donnée qui la pilote |
 |---|---|---|
-| Titre, compteurs, sections | **GSAP** + ScrollTrigger | Les chiffres du héros partent de leur niveau 2019-2020 : on voit le choc se produire |
-| Flux du gaz russe | **Three.js** | Une particule = du gaz importé de Russie, par pays d'origine ; on fait défiler 2019 → 2024 et le flux s'effondre (part russe dans l'UE : 40,9 % en 2021, 9,3 % en 2023) |
+| La question | une sphère calme | — |
+| La dépendance | un flux d'est en ouest | — |
+| Le choc | le gaz chauffe du bleu à la braise | **le vrai TTF du mois affiché** dans le scrollytelling |
+| Transmission, contributions | quatre bandes, une par grand poste | couleurs de l'énergie, l'alimentation, les biens, les services |
+| Dépendance → inflation | la carte des 27 pays en particules | centres géographiques des pays |
+| Aides, contexte | le gaz refroidit, se ternit | — |
+| Profils | cinq amas | taille de chaque profil k-means |
+| Méthode, coulisses | une grille | — |
+
+Autour : un **rail** à gauche (un fil qui se remplit au défilement, un nœud par chapitre), un **scrollytelling du choc** (le graphique reste épinglé, chaque cran de défilement avance d'un mois, les événements du conflit apparaissent à leur date), des titres révélés mot à mot et des contenus dévoilés par rideau (GSAP ScrollTrigger), un bandeau des chiffres clés, un curseur lumineux (souris seulement), des cartes qui s'inclinent sous le pointeur, et le **flux du gaz russe** (deuxième scène Three.js) dans « La dépendance ». L'intensité du fond baisse derrière les graphiques denses : la lecture passe avant l'effet.
+
+### Sous le capot
+
+La dernière section montre le chemin de chaque chiffre (pipeline animé), la pile technique réelle (logos simple-icons) et **onze méthodes**, chacune avec une mini-animation construite sur les vraies données, son rôle, son emplacement dans le code et son résultat : k-means, silhouette, algorithme hongrois, régression linéaire, Spearman, corrélations décalées, test ADF, contributions exactes, panier de Laspeyres, moyenne mobile, arrondi « à la Python ». Une carte « Écartés, et pourquoi » explique l'absence de forêt aléatoire, de réseaux de neurones et de régression multiple causale : 27 pays ne permettent pas de les valider.
 
 ### Le simulateur
 
@@ -261,10 +275,11 @@ L'utilisateur choisit son pays et son budget (6 postes), ou un profil type (« s
 
 ### Performance et accessibilité
 
-- **JS initial : 87 Ko gzip.** GSAP, Recharts et Three.js sont chargés à la demande ; la 3D se met en pause hors écran.
-- `prefers-reduced-motion` respecté, `aria-live` sur le résultat du simulateur, `role="alert"` sur les erreurs, focus visible, tous les champs libellés, tableaux équivalents pour les lecteurs d'écran, **aucun débordement à 375 px** (mesuré dans un vrai viewport de 375 px).
+- **JS initial : 92 Ko gzip.** GSAP, Recharts, Three.js (130 Ko) et la section « Sous le capot » sont chargés à la demande ; le fond 3D n'est monté qu'une fois le navigateur inactif, se met en pause quand l'onglet est masqué et limite la densité de pixels.
+- **CSP de production** (Vercel) testée sur le build : aucune violation ; en-têtes HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.
+- `prefers-reduced-motion` respecté (une image fixe par chapitre, pas de scrollytelling épinglé, pas de curseur), `aria-live` sur le résultat du simulateur, `role="alert"` sur les erreurs, focus visible, tous les champs libellés, tableaux équivalents pour les lecteurs d'écran, **aucun débordement à 375 px** (mesuré dans un vrai viewport de 375 px).
 
-> **À retenir :** le design sert la compréhension (braise = énergie ; une icône par poste ; le flux 3D = la dépendance qui s'effondre), et le site reste léger.
+> **À retenir :** chaque animation porte une donnée ou une transition du récit (le gaz chauffe avec le vrai TTF, se range en postes, en pays, en profils) ; et le site reste léger et lisible.
 
 ---
 

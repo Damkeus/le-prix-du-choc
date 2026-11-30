@@ -1,3 +1,4 @@
+import { ArrowDown } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { formatMonth, formatNumber } from "../lib/format";
 import { loadGsap, prefersReducedMotion } from "../lib/gsap";
@@ -7,6 +8,18 @@ import { SplitWords } from "./SplitWords";
 interface Props {
   figures: KeyMessages["chiffres_cles"];
 }
+
+/** Bouton « aimanté » : il suit légèrement le pointeur (souris uniquement, transform seulement). */
+const magnetic = {
+  onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse" || prefersReducedMotion()) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.25}px, ${(e.clientY - r.top - r.height / 2) * 0.35}px)`;
+  },
+  onPointerLeave: (e: React.PointerEvent<HTMLElement>) => {
+    e.currentTarget.style.transform = "";
+  },
+};
 
 /** Titre révélé mot à mot, mot de braise qui rougeoie, compteurs du choc animés (GSAP). */
 export function Hero({ figures }: Props) {
@@ -59,7 +72,7 @@ export function Hero({ figures }: Props) {
   }, []);
 
   return (
-    <section ref={rootRef} aria-labelledby="hero-title" className="relative pb-16 pt-10 sm:pt-16">
+    <section ref={rootRef} id="intro" aria-labelledby="hero-title" className="relative flex min-h-[calc(100svh-5rem)] flex-col justify-center pb-16 pt-6">
       <p className="hero-fade font-mono text-[11px] uppercase tracking-[0.32em] text-ember">
         24 février 2022 → décembre 2024 · UE-27
       </p>
@@ -103,6 +116,17 @@ export function Hero({ figures }: Props) {
           <p className="mt-1 text-[12px] text-muted">{formatMonth(figures.pic_inflation_zone_euro_periode)}, sur un an</p>
         </div>
       </dl>
+
+      <div className="hero-fade mt-12 flex items-center gap-6">
+        <a href="#dependance" {...magnetic} className="group relative inline-flex items-center gap-3 rounded-full border border-ember/60 bg-ember/10 px-6 py-3 text-[15px] text-ember-pale transition-colors hover:bg-ember/20">
+          Entrer dans le récit
+          <ArrowDown size={16} className="transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
+        </a>
+        <span className="hidden items-center gap-3 font-mono text-[11px] uppercase tracking-[0.25em] text-muted sm:flex" aria-hidden>
+          <span className="scroll-cue relative h-10 w-px overflow-hidden bg-line"><span className="absolute inset-x-0 top-0 h-3 bg-ember" /></span>
+          11 chapitres
+        </span>
+      </div>
     </section>
   );
 }

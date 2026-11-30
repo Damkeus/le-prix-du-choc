@@ -191,11 +191,11 @@ export function GasFlow3D({ nodes, maxRussia }: Props) {
     io.observe(host);
 
     let raf = 0;
-    const clock = new THREE.Clock();
+    const t0 = performance.now();
     const loop = () => {
       raf = requestAnimationFrame(loop);
       if (!visible) return;
-      place(reduced ? 0 : clock.getElapsedTime());
+      place(reduced ? 0 : (performance.now() - t0) / 1000);
       renderer.render(scene, camera);
     };
     loop();
