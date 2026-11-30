@@ -1,0 +1,10 @@
+code_source,source_ember,libelle,renouvelable,fossile,bas_carbone
+SOLAR,Solar,Solaire,true,false,true
+WIND,Wind,Éolien,true,false,true
+HYDRO,Hydro,Hydraulique,true,false,true
+BIO,Bioenergy,Bioénergie,true,false,true
+OTHER_REN,Other renewables,Autres renouvelables,true,false,true
+NUCLEAR,Nuclear,Nucléaire,false,false,true
+GAS,Gas,Gaz,false,true,false
+COAL,Coal,Charbon et lignite,false,true,false
+OTHER_FOSSIL,Other fossil,Autres fossiles (fioul…),false,true,false

@@ -48,7 +48,8 @@ Les postes HICP téléchargés : `CP00` (ensemble), les 12 divisions `CP01`…`C
 5. **Salaires** : aucune série mensuelle. L'indice du coût de la main-d'œuvre (salaires, `D11`) est trimestriel et manque pour le Danemark et la Suède. Le salaire moyen en € (`nama_10_fte`) est annuel et manque pour les Pays-Bas.
 6. **Aides publiques (Bruegel)** : la base s'arrête en **janvier 2023**. Les mesures de 2023-2024 ne sont pas comptées, donc les montants sont des **planchers**. Beaucoup de mesures n'ont ni date de début ni date de fin, et certains budgets sont des fourchettes en texte (ex. « 8.4 bn to 10 bn »).
 7. **Soutien à l'Ukraine (Kiel)** : ce sont des **cumuls à date** (engagements et allocations), sans série mensuelle dans la feuille de synthèse. Seule l'aide **bilatérale** est attribuée aux pays, celle des institutions de l'UE est à part.
-8. **HICP** : `prc_hicp_midx` n'est plus mis à jour depuis le 06/02/2026 (passage d'Eurostat à la COICOP 2018 en base 2025). Les données 2018-2025 restent complètes et stables, ce qui suffit pour notre fenêtre.
+8. **Anomalies de source repérées en phase 2** et traitées sans rien inventer : le total mensuel des importations allemandes de mars 2024 (600 Mio m³, contre 7 139 pour la somme des partenaires) est listé dans le seed `ref_anomalies_connues` et exclu du test. Huit mesures Bruegel ont une date de fin antérieure à leur date de début (Croatie, Italie, Suède) : leur date de fin est mise à NULL et elles sont signalées (`dates_incoherentes`).
+9. **HICP** : `prc_hicp_midx` n'est plus mis à jour depuis le 06/02/2026 (passage d'Eurostat à la COICOP 2018 en base 2025). Les données 2018-2025 restent complètes et stables, ce qui suffit pour notre fenêtre.
 
 ## 4. Prévu (UML) → Faisable avec ces données
 

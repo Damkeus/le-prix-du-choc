@@ -1,0 +1,30 @@
+code_pays,nom,nom_en,iso3,zone_euro,est_agregat,origine_gaz_masquee,pays_focus
+AT,Autriche,Austria,AUT,true,false,true,false
+BE,Belgique,Belgium,BEL,true,false,false,false
+BG,Bulgarie,Bulgaria,BGR,false,false,false,false
+HR,Croatie,Croatia,HRV,true,false,true,false
+CY,Chypre,Cyprus,CYP,true,false,false,false
+CZ,Tchéquie,Czechia,CZE,false,false,false,false
+DK,Danemark,Denmark,DNK,false,false,true,false
+EE,Estonie,Estonia,EST,true,false,false,false
+FI,Finlande,Finland,FIN,true,false,false,false
+FR,France,France,FRA,true,false,false,true
+DE,Allemagne,Germany,DEU,true,false,false,true
+EL,Grèce,Greece,GRC,true,false,false,false
+HU,Hongrie,Hungary,HUN,false,false,false,false
+IE,Irlande,Ireland,IRL,true,false,false,false
+IT,Italie,Italy,ITA,true,false,false,true
+LV,Lettonie,Latvia,LVA,true,false,false,false
+LT,Lituanie,Lithuania,LTU,true,false,false,false
+LU,Luxembourg,Luxembourg,LUX,true,false,false,false
+MT,Malte,Malta,MLT,true,false,false,false
+NL,Pays-Bas,Netherlands,NLD,true,false,false,false
+PL,Pologne,Poland,POL,false,false,false,true
+PT,Portugal,Portugal,PRT,true,false,false,false
+RO,Roumanie,Romania,ROU,false,false,false,false
+SK,Slovaquie,Slovakia,SVK,true,false,false,false
+SI,Slovénie,Slovenia,SVN,true,false,true,false
+ES,Espagne,Spain,ESP,true,false,false,true
+SE,Suède,Sweden,SWE,false,false,false,false
+EU27_2020,Union européenne (27),European Union,,false,true,false,false
+EA20,Zone euro (20),Euro area,,true,true,false,false

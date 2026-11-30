@@ -1,0 +1,8 @@
+# Profil local : base DuckDB fichier, non versionnée (cf. .gitignore)
+energie_prix:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "../data/warehouse.duckdb"
+      threads: 4

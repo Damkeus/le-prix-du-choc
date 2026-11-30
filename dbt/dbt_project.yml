@@ -1,0 +1,54 @@
+name: energie_prix
+version: "0.1.0"
+config-version: 2
+profile: energie_prix
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Dossier (relatif à dbt/) des tables longues produites par scripts/extract_*.py
+  interim_path: "../data/interim"
+  # Fenêtre d'analyse et période de référence (problématique SMART)
+  window_start: "2021-01"
+  window_end: "2024-12"
+  reference_start: "2019-01"
+  reference_end: "2020-12"
+  # Début des séries chargées (2018 : glissements annuels de 2019 et contributions dès 2021)
+  series_start: "2018-01"
+  # Conversion d'énergie : 1 MMBtu = 0,293071 MWh
+  mwh_per_mmbtu: 0.293071
+  # Tolérances des tests métier (documentées dans docs/jury/DOSSIER_JURY.md, § 3)
+  weights_tolerance_permille: 0.05     # somme des pondérations FOOD+NRG+IGD_NNRG+SERV vs 1000 ‰
+  mix_tolerance_pct: 0.5               # somme des parts du mix électrique vs 100 %
+  mix_share_tolerance_pct: 0.1         # part publiée vs generation_twh / total
+  contribution_tolerance_pp: 0.15      # somme des contributions vs glissement publié (indices arrondis)
+  insee_hicp_max_gap_pp: 1.5           # |glissement HICP − glissement IPC INSEE| pour la France
+  imports_annual_tolerance_rel: 0.005  # total vs somme des partenaires (annuel)
+  imports_monthly_tolerance_rel: 0.02  # idem (mensuel, révisions partielles tolérées)
+
+models:
+  energie_prix:
+    staging:
+      +materialized: view
+      +schema: staging
+    core:
+      +materialized: table
+      +schema: core
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  energie_prix:
+    +schema: ref
+    ref_pays:
+      +column_types: {zone_euro: boolean, est_agregat: boolean, origine_gaz_masquee: boolean, pays_focus: boolean}
+    ref_source_elec:
+      +column_types: {renouvelable: boolean, fossile: boolean, bas_carbone: boolean}
+    ref_conflict_events:
+      +column_types: {date_evenement: date}
