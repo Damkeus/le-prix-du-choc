@@ -1,0 +1,37 @@
+version: 2
+
+# Données de référence écrites à la main, sourcées et versionnées (schéma `ref`).
+
+seeds:
+  - name: ref_pays
+    description: >
+      Les 27 pays de l'UE et les deux agrégats d'Eurostat (EU27_2020, EA20) : codes Eurostat et ISO, noms,
+      appartenance à la zone euro, pays dont l'origine du gaz est masquée (exclus du test H1), les 5 pays du récit,
+      et les coordonnées utilisées par la carte du site.
+    columns:
+      - name: code_pays
+        description: "Code Eurostat (Grèce = EL), clé de `dim_pays`."
+      - name: iso3
+        description: "Code ISO à 3 lettres, pour rapprocher les données Ember."
+      - name: origine_gaz_masquee
+        description: "Vrai pour l'Autriche, le Danemark, la Croatie et la Slovénie (origine du gaz non déclarée)."
+      - name: pays_focus
+        description: "Vrai pour les 5 pays du récit : France, Allemagne, Italie, Espagne, Pologne."
+
+  - name: ref_poste_coicop
+    description: "Les 21 postes de dépense suivis (nomenclature COICOP et agrégats spéciaux d'Eurostat), libellés en français."
+    columns:
+      - name: niveau
+        description: "ensemble, division COICOP, agregat_special (grands postes d'Eurostat : énergie, alimentation, biens, services) ou detail_energie (électricité, gaz, carburants)."
+
+  - name: ref_source_elec
+    description: "Les 9 sources élémentaires d'électricité d'Ember, classées renouvelable, fossile et bas carbone."
+
+  - name: ref_conflict_events
+    description: >
+      Les événements annotés sur le graphique du choc (conflit, sanctions, gaz, céréales), chacun daté et sourcé.
+
+  - name: ref_anomalies_connues
+    description: >
+      Anomalies connues des sources, documentées puis exclues d'un test précis (par exemple le total Eurostat des
+      importations allemandes de mars 2024, très inférieur à la somme des partenaires).

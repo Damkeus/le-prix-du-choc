@@ -1,0 +1,30 @@
+version: 2
+
+# Tests métier (tests « singuliers ») : chacun renvoie les lignes en erreur ; zéro ligne = test réussi.
+# Tolérances dans dbt_project.yml (vars).
+
+data_tests:
+  - name: assert_contributions_sum_to_published_inflation
+    description: >
+      La somme des contributions des 4 grands postes égale le glissement annuel publié par Eurostat, pour chaque
+      pays et chaque mois, aux arrondis près (`contribution_tolerance_pp`).
+  - name: assert_hicp_weights_sum_to_1000
+    description: "Énergie, alimentation, biens et services pèsent ensemble 1 000 ‰ dans chaque pays et chaque année."
+  - name: assert_insee_vs_eurostat_france
+    description: >
+      Cohérence entre deux publications : pour la France, le glissement de l'IPC INSEE et celui du HICP Eurostat
+      restent proches (`insee_hicp_max_gap_pp`).
+  - name: assert_no_missing_months
+    description: "Aucun mois manquant sur 2021-2024 : prix HICP, prix de marché, importations de gaz."
+  - name: assert_gas_imports_partners_match_total
+    description: >
+      Importations de gaz : la somme des partenaires correspond au total publié (tolérance stricte en annuel,
+      plus large en mensuel ; anomalies de `ref_anomalies_connues` exclues).
+  - name: assert_mix_shares_sum_to_100
+    description: "Les parts du mix électrique somment à 100 % pour chaque pays et chaque année."
+  - name: assert_mix_share_matches_generation
+    description: "La part calculée (production de la source / production totale) correspond à la part publiée par Ember."
+  - name: assert_aide_publique_coherent
+    description: "Aides publiques : date de fin postérieure à la date de début, budgets positifs ou nuls."
+  - name: assert_ttf_conversion
+    description: "Le TTF converti de $/MMBtu en €/MWh redonne exactement la valeur d'origine : aucune unité perdue."

@@ -157,6 +157,29 @@ dbt est un outil qui transforme des tables avec du SQL versionné, en couches su
 
 > **À dire :** « Une commande, `dbt build`, reconstruit tout l'entrepôt et lance les 98 tests. Si une source change de format, ça casse tout de suite, pas pendant la soutenance. »
 
+### Montrer les modèles : la documentation dbt
+
+Si on te demande « montre tes modèles », ouvre la documentation générée par dbt. Elle décrit chaque table, chaque colonne et chaque test, et contient le **graphe de lignage** : de chaque source jusqu'au site.
+
+```
+cd dbt
+uv run dbt docs generate
+uv run dbt docs serve          # ouvre http://localhost:8080
+```
+
+Sans terminal le jour J : `uv run dbt docs generate --static` produit un seul fichier, `dbt/target/static_index.html`, qui s'ouvre dans le navigateur.
+
+| À montrer | Où cliquer | Ce que ça prouve |
+|---|---|---|
+| La page d'accueil | *Overview* | La question et le chemin d'un chiffre, couche par couche |
+| Un modèle, par exemple `mart_contributions` | barre de recherche | Sa description, ses colonnes, son SQL (*Source*, *Compiled*) et ses tests |
+| **Le graphe complet** | exposure *Site · Le prix du choc*, bouton en bas à droite, puis plein écran | Les seeds et les sources à gauche, staging, core, marts, puis le site à droite |
+| Les tests métier | *Project* → `energie_prix` → `tests` | Chaque test est décrit en une phrase |
+
+> **Astuce :** dans le graphe, le champ `--select` accepte `+exposure:site_le_prix_du_choc` : tout ce dont dépend le site, et rien d'autre.
+
+Les **exposures** sont les consommateurs déclarés de l'entrepôt : le site, le simulateur et la vidéo. Elles apparaissent au bout du graphe, ce qui permet de répondre à « à quoi sert cette table ? » en un clic.
+
 ---
 
 ## 7. Les méthodes, une par une

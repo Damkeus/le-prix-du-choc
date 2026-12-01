@@ -1,0 +1,63 @@
+version: 2
+
+# Ce qui consomme l'entrepôt : visible au bout du graphe de lignage de dbt docs.
+# Toutes passent par l'export scripts/export_energy_prices.py -> data/exports/energy_prices.json (le contrat).
+
+exposures:
+  - name: site_le_prix_du_choc
+    label: "Site · Le prix du choc"
+    type: dashboard
+    maturity: high
+    url: https://le-prix-du-choc.pages.dev
+    description: >
+      Dashboard narratif (React) : dépendance, choc, transmission, contributions, test des hypothèses, aides et
+      pouvoir d'achat, profils de pays, soutien à l'Ukraine. Lit uniquement le contrat JSON.
+    depends_on:
+      - ref('dim_pays')
+      - ref('dim_poste_coicop')
+      - ref('dim_source_elec')
+      - ref('fct_indice_prix')
+      - ref('fct_import_gaz_origine')
+      - ref('fct_mix_electrique')
+      - ref('fct_prix_gaz_marche')
+      - ref('fct_ponderation')
+      - ref('fct_salaire')
+      - ref('mart_dependance_pays')
+      - ref('mart_panel_prix')
+      - ref('mart_contributions')
+      - ref('mart_aides_vs_inflation')
+      - ref('mart_pouvoir_achat')
+      - ref('mart_marche_energie')
+      - ref('mart_soutien_ukraine')
+    owner:
+      name: Dylan Prochette
+
+  - name: simulateur_panier
+    label: "Simulateur · Et votre panier ?"
+    type: application
+    maturity: high
+    url: https://le-prix-du-choc.pages.dev/#simulateur
+    description: >
+      Inflation ressentie d'un panier personnalisé (indice de Laspeyres). Implémenté en Python
+      (simulator/basket.py) et en TypeScript (dashboard), identiques sur 9 cas de référence.
+    depends_on:
+      - ref('dim_pays')
+      - ref('fct_indice_prix')
+      - ref('fct_ponderation')
+      - ref('fct_salaire')
+    owner:
+      name: Dylan Prochette
+
+  - name: video_pitch
+    label: "Vidéo de présentation (53 s)"
+    type: analysis
+    maturity: medium
+    description: "Vidéo Remotion avec voix off : chaque chiffre affiché vient du même contrat JSON que le site."
+    depends_on:
+      - ref('dim_pays')
+      - ref('fct_import_gaz_origine')
+      - ref('mart_marche_energie')
+      - ref('mart_dependance_pays')
+      - ref('mart_panel_prix')
+    owner:
+      name: Dylan Prochette

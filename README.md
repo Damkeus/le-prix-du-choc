@@ -74,6 +74,12 @@ Vidéo (le dossier `node_modules` est un lien vers une installation Remotion exi
 cd video && npx remotion render src/index.ts PrixDuChocPitch out/prix-du-choc-pitch.mp4
 ```
 
+Documentation dbt (modèles, colonnes, tests et graphe de lignage jusqu'au site) :
+
+```bash
+cd dbt && uv run dbt docs generate && uv run dbt docs serve
+```
+
 Dossier jury (figures puis Word) :
 
 ```bash

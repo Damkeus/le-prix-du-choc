@@ -1,33 +1,202 @@
 version: 2
 
+# Couche staging : une vue par fichier source (data/interim/, produit par scripts/extract_*.py).
+# Rôle : typer, renommer en français, garder les unités d'origine. Aucune règle métier ici.
+
 models:
+  # ── Eurostat : prix à la consommation ────────────────────────────────────────
   - name: stg_eurostat__hicp_index
+    description: >
+      HICP mensuel, indice 2015 = 100, par pays et par poste COICOP (Eurostat `prc_hicp_midx`),
+      de `series_start` à `window_end`. Alimente `fct_indice_prix.indice`.
     columns:
+      - name: code_pays
+        description: "Code pays Eurostat (Grèce = EL), y compris les agrégats EU27_2020 et EA20."
+      - name: periode
+        description: "Mois, au format AAAA-MM."
+      - name: code_coicop
+        description: "Poste de dépense COICOP (CP00 = ensemble, NRG = énergie, FOOD = alimentation…)."
       - name: indice
+        description: "Indice des prix, base 2015 = 100."
         data_tests: [not_null]
-  - name: stg_eurostat__hicp_weights
+      - name: statut
+        description: "Drapeau Eurostat (p = provisoire, e = estimé…), nul si la valeur est définitive."
+
+  - name: stg_eurostat__hicp_rate
+    description: >
+      Glissement annuel publié du HICP, en % (Eurostat `prc_hicp_manr`). Sert de référence : la somme des
+      contributions calculées doit retomber sur ce taux (test `assert_contributions_sum_to_published_inflation`).
     columns:
+      - name: taux_annuel
+        description: "Variation sur 12 mois publiée par Eurostat, en %."
+
+  - name: stg_eurostat__hicp_weights
+    description: >
+      Pondérations HICP en pour mille, par pays, année et poste (Eurostat `prc_hicp_inw`) : le poids de chaque
+      poste dans le panier du pays. Alimente `fct_ponderation` et `dim_poste_coicop`.
+    columns:
+      - name: annee
+        description: "Année de validité de la pondération."
       - name: ponderation_pm
+        description: "Poids du poste dans le panier, en ‰ (les 4 grands postes somment à 1 000)."
         data_tests: [not_null]
-  - name: stg_markets__ecb_fx
+
+  # ── Eurostat : énergie ───────────────────────────────────────────────────────
+  - name: stg_eurostat__gas_imports_monthly
+    description: >
+      Importations de gaz naturel, millions de m³, MENSUELLES (Eurostat `nrg_ti_gasm`). Attention : le
+      partenaire est le pays FRONTIÈRE par lequel le gaz entre (transit inclus), pas son pays d'origine. Sert à
+      la dynamique des flux, pas à la part russe.
+    columns:
+      - name: partenaire
+        description: "Pays frontière d'entrée du gaz (code Eurostat), TOTAL pour l'ensemble."
+      - name: volume_mm3
+        description: "Volume importé, en millions de m³."
+
+  - name: stg_eurostat__gas_imports_annual
+    description: >
+      Importations de gaz naturel, millions de m³, ANNUELLES par pays d'ORIGINE (Eurostat `nrg_ti_gas`).
+      C'est la seule source fiable pour la part du gaz russe (la Tchéquie y est à 100 %, contre 0 % dans le
+      mensuel). Alimente `fct_import_gaz_origine`.
+    columns:
+      - name: partenaire
+        description: "Pays d'origine du gaz (RU = Russie, NSP = non spécifié)."
+      - name: volume_mm3
+        description: "Volume importé, en millions de m³."
+
+  # ── Eurostat : comptes nationaux et salaires ─────────────────────────────────
+  - name: stg_eurostat__gdp_quarterly
+    description: "PIB trimestriel, M€ courants, non désaisonnalisé (Eurostat `namq_10_gdp`). Alimente `fct_pib`."
+    columns:
+      - name: trimestre
+        description: "Trimestre au format AAAA-Qn."
+      - name: valeur_meur
+        description: "PIB du trimestre, en millions d'euros courants."
+
+  - name: stg_eurostat__gdp_annual
+    description: >
+      PIB annuel, M€ courants (Eurostat `nama_10_gdp`) : dénominateur des ratios « en % du PIB »
+      (aides 2022, soutien à l'Ukraine 2021).
+    columns:
+      - name: valeur_meur
+        description: "PIB de l'année, en millions d'euros courants."
+
+  - name: stg_eurostat__consumption
+    description: >
+      Consommation finale des ménages par fonction COICOP, M€ courants, ANNUELLE (Eurostat `nama_10_co3_p3`).
+      Le total `TOTAL` est renommé `CP00`. Sert à la structure du panier, pas à la dynamique mensuelle.
+    columns:
+      - name: volume_meur
+        description: "Dépense des ménages, en millions d'euros courants."
+
+  - name: stg_eurostat__labour_cost_index
+    description: >
+      Indice trimestriel des salaires (coût de la main-d'œuvre, composante salaires D11), 2020 = 100, secteurs
+      B à S, non désaisonnalisé (Eurostat `lc_lci_r2_q`). Donne la dynamique du salaire ; absent pour le
+      Danemark et la Suède.
+    columns:
+      - name: indice_salaire
+        description: "Indice des salaires, 2020 = 100."
+
+  - name: stg_eurostat__wages_fte
+    description: >
+      Salaire annuel moyen par équivalent temps plein, en € (Eurostat `nama_10_fte`). Donne le NIVEAU de 2021,
+      que l'indice trimestriel fait ensuite évoluer dans `fct_salaire`.
+    columns:
+      - name: salaire_annuel_eur
+        description: "Salaire annuel moyen par ETP, en euros."
+
+  # ── Marchés : gaz, pétrole, change ───────────────────────────────────────────
+  - name: stg_markets__pink_sheet
+    description: >
+      Prix mondiaux mensuels de la Banque mondiale (Pink Sheet), en dollars : gaz européen (TTF), pétrole Brent
+      et, pour mémoire, gaz américain (Henry Hub, écarté de l'analyse). Converti en euros dans
+      `fct_prix_gaz_marche`.
     columns:
       - name: periode
+        description: "Mois, au format AAAA-MM."
+        data_tests: [unique, not_null]
+      - name: prix_ttf_usd_mmbtu
+        description: "Gaz naturel, Europe (TTF), en $/MMBtu."
+      - name: prix_brent_usd_bbl
+        description: "Pétrole Brent, en $/baril."
+      - name: prix_henry_hub_usd_mmbtu
+        description: "Gaz naturel, États-Unis (Henry Hub), en $/MMBtu. Non utilisé : ce n'est pas le prix européen."
+
+  - name: stg_markets__ecb_fx
+    description: "Taux de change de référence de la BCE, moyenne mensuelle : dollars pour 1 euro."
+    columns:
+      - name: periode
+        description: "Mois, au format AAAA-MM."
         data_tests: [unique, not_null]
       - name: usd_par_eur
+        description: "Nombre de dollars pour 1 euro."
         data_tests: [not_null]
-  - name: stg_markets__pink_sheet
-    columns:
-      - name: periode
-        data_tests: [unique, not_null]
+
+  # ── Autres sources ───────────────────────────────────────────────────────────
   - name: stg_insee__cpi
+    description: >
+      IPC de l'INSEE, base 2015, ensemble des ménages, France (série 001759970). Ne sert qu'au contrôle de
+      cohérence avec le HICP d'Eurostat (test `assert_insee_vs_eurostat_france`).
     columns:
       - name: periode
+        description: "Mois, au format AAAA-MM."
         data_tests: [unique, not_null]
+      - name: indice_ipc
+        description: "Indice des prix INSEE, base 2015 = 100."
+
+  - name: stg_ember__generation
+    description: >
+      Production d'électricité annuelle par source (Ember), pays de l'UE, sources élémentaires seulement : sans
+      les agrégats Ember ni les importations nettes, pour que les parts somment à 100 %. Alimente
+      `fct_mix_electrique`.
+    columns:
+      - name: iso3
+        description: "Code pays ISO à 3 lettres (rapproché du code Eurostat par le seed `ref_pays`)."
+      - name: source_ember
+        description: "Source de production, libellé Ember (Coal, Gas, Nuclear, Solar…)."
+      - name: generation_twh
+        description: "Production de l'année, en TWh."
+      - name: part_publiee_pct
+        description: "Part publiée par Ember, en % (recontrôlée par `assert_mix_share_matches_generation`)."
+
   - name: stg_bruegel__rows
+    description: >
+      Base Bruegel des réponses budgétaires à la crise énergétique (09/2021 → 01/2023), une ligne par mesure,
+      typée. Les budgets écrits en texte (« 8.4 bn to 10 bn ») sont convertis en M€, borne basse. Les lignes
+      « TOTAL … » sont les synthèses calculées par Bruegel.
     columns:
       - name: nom_en
+        description: "Pays (nom anglais de la feuille Bruegel)."
         data_tests: [not_null]
+      - name: mesure
+        description: "Libellé de la mesure."
+      - name: budget_meur
+        description: "Budget annoncé, en M€ (borne basse si une fourchette est donnée)."
+      - name: est_ligne_total
+        description: "Vrai pour les lignes de synthèse « TOTAL … » de Bruegel."
+      - name: hors_comptage
+        description: "Vrai si Bruegel exclut la mesure de ses totaux ménages."
+
+  - name: stg_bruegel__country_totals
+    description: >
+      Totaux par pays calculés par Bruegel, en M€ : ménages et entreprises, ménages seuls, et la répartition
+      des aides aux ménages entre aides au revenu et aides aux prix, ciblées ou non.
+    columns:
+      - name: total_menages_meur
+        description: "Total des aides aux ménages, en M€ (base des % du PIB du dashboard)."
+      - name: menages_prix_cible_meur
+        description: "Aides aux ménages portant sur les prix, ciblées."
+      - name: menages_prix_non_cible_meur
+        description: "Aides aux ménages portant sur les prix, non ciblées (boucliers, baisses de taxes)."
+
   - name: stg_kiel__country_summary
+    description: >
+      Kiel Institute, Ukraine Support Tracker : allocations bilatérales cumulées par pays donateur et par type
+      (financier, humanitaire, militaire), converties de milliards en M€. Volet descriptif (H5).
     columns:
       - name: type_aide
+        description: "financier, humanitaire ou militaire."
         data_tests: [not_null]
+      - name: montant_meur
+        description: "Montant alloué cumulé, en M€."
