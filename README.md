@@ -7,6 +7,7 @@ Projet de fin de bootcamp data (Le Wagon). Données publiques uniquement, UE-27,
 - **Site** : <https://le-prix-du-choc.pages.dev> (Cloudflare Pages, déployé à chaque push sur `main`)
 - **Dossier jury** (choix, méthode, résultats, limites) : [`docs/jury/DOSSIER_JURY.md`](docs/jury/DOSSIER_JURY.md)
 - **Dossier jury en Word** : [`docs/jury/Dossier_Jury_Le_Prix_Du_Choc.docx`](docs/jury/Dossier_Jury_Le_Prix_Du_Choc.docx) (généré par `scripts/build_dossier_docx.js`)
+- **Guide de présentation** (chaque élément du projet, en images, avec ce qu'il faut dire) : [`docs/jury/GUIDE_PRESENTATION.md`](docs/jury/GUIDE_PRESENTATION.md) · [version Word](docs/jury/Guide_Presentation_Le_Prix_Du_Choc.docx)
 - **Vidéo 53 s avec voix off** : [`docs/jury/prix-du-choc-pitch.mp4`](docs/jury/prix-du-choc-pitch.mp4)
 - **Contrat d'intégration** : [`docs/integration.md`](docs/integration.md)
 - **Cadrage Le Wagon** : [`docs/cadrage.md`](docs/cadrage.md) · **Plan des slides** : [`docs/jury/plan_slides.md`](docs/jury/plan_slides.md)
@@ -47,7 +48,7 @@ docs/         cadrage, données, modèle, intégration, dossier jury
 
 ## Relancer de zéro
 
-Prérequis : Python 3.12, [uv](https://docs.astral.sh/uv/), Node 22 ou plus, pnpm, Chrome (figures), `pdftoppm` (poppler). Déposer le fichier Bruegel dans `data/raw/manual/` (voir `scripts/check_manual.py`).
+Prérequis : Python 3.12, [uv](https://docs.astral.sh/uv/), Node 22 ou plus, pnpm, Chrome (figures et diagramme du modèle de données). Déposer le fichier Bruegel dans `data/raw/manual/` (voir `scripts/check_manual.py`).
 
 ```bash
 uv sync                                                # environnement Python
@@ -76,7 +77,8 @@ cd video && npx remotion render src/index.ts PrixDuChocPitch out/prix-du-choc-pi
 Dossier jury (figures puis Word) :
 
 ```bash
-pnpm install && pnpm figures && pdftoppm -png -r 110 -singlefile docs/uml.pdf docs/jury/modele_donnees && pnpm dossier
+pnpm install && pnpm figures && pnpm uml && pnpm dossier
+pnpm --dir dashboard build && pnpm captures && pnpm guide   # captures du site et guide de présentation
 ```
 
 ## Limites

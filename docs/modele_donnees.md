@@ -1,6 +1,6 @@
 # Modèle de données
 
-Source de vérité : [`uml.pdf`](uml.pdf). Modèle en étoile : 4 dimensions (Pays, Mois, PosteCOICOP, SourceElec) et 9 tables de faits. Dans dbt, il vit dans la couche `core/` (`dim_*`, `fct_*`). Les noms d'attributs sont ceux de l'UML.
+Source de vérité : le diagramme ci-dessous (version à jour de [`uml.pdf`](uml.pdf)). `pnpm uml` le rend en SVG pour le site (`dashboard/public/uml.svg`, lien « UML complet ») et en PNG pour le dossier jury. Modèle en étoile : 4 dimensions (Pays, Mois, PosteCOICOP, SourceElec) et 9 tables de faits. Dans dbt, il vit dans la couche `core/` (`dim_*`, `fct_*`). Les noms d'attributs sont ceux de l'UML.
 
 ```mermaid
 erDiagram

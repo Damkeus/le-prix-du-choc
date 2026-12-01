@@ -1,6 +1,7 @@
 // Convertit docs/jury/DOSSIER_JURY.md en .docx stylé (DA « Le prix du choc » adaptée à l'impression : blanc, braise, serif).
 // Repris du générateur d'Orium Lab ; ajoute les images Markdown ![légende](fichier.png).
-// Usage : pnpm dossier   (ou node scripts/build_dossier_docx.js <dossier.md> <image-couverture.png> <sortie.docx>)
+// Usage : pnpm dossier | pnpm guide
+//   node scripts/build_dossier_docx.js <dossier.md> <image-couverture.png> <sortie.docx> [--subtitle=…] [--footer=…]
 const fs = require("fs");
 const path = require("path");
 const {
@@ -9,7 +10,10 @@ const {
   TextRun, WidthType,
 } = require("docx");
 
-const [, , mdPath, coverPath, outPath] = process.argv;
+const [, , mdPath, coverPath, outPath, ...flags] = process.argv;
+const option = (name, fallback) => flags.find((f) => f.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
+const SUBTITLE = option("subtitle", "Dossier de conception · choix, méthode, résultats et limites");
+const FOOTER = option("footer", "Dossier jury");
 const md = fs.readFileSync(mdPath, "utf-8");
 
 const GOLD = "A8501A"; // braise profonde (lisible à l'impression)
@@ -202,7 +206,7 @@ function cover() {
       new TextRun({ text: "Le prix ", font: SERIF, size: 96, color: INK }),
       new TextRun({ text: "du choc", font: SERIF, size: 96, italics: true, color: GOLD }),
     ] }),
-    new Paragraph({ spacing: { after: 240 }, children: [new TextRun({ text: "Dossier de conception · choix, méthode, résultats et limites", font: SERIF, size: 30, color: MUTED })] }),
+    new Paragraph({ spacing: { after: 240 }, children: [new TextRun({ text: SUBTITLE, font: SERIF, size: 30, color: MUTED })] }),
     rule,
     new Paragraph({ spacing: { after: 480, line: 320 }, children: [
       new TextRun({ text: "Entre 2021 et 2024, la dépendance énergétique des pays européens à la Russie explique-t-elle l'ampleur et la durée de la hausse des prix, et les aides publiques ont-elles protégé le pouvoir d'achat ?", font: SERIF, size: 26, italics: true, color: INK }),
@@ -222,7 +226,7 @@ function cover() {
 
 const doc = new Document({
   creator: "Dylan Prochette",
-  title: "Le prix du choc — Dossier jury",
+  title: `Le prix du choc · ${FOOTER}`,
   description: "Projet de fin de bootcamp data (Le Wagon)",
   features: { updateFields: true },
   styles: {
@@ -252,7 +256,7 @@ const doc = new Document({
     properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1300, bottom: 1300, left: 1300, right: 1300 } } },
     footers: {
       default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [
-        new TextRun({ text: "Le prix du choc · Dossier jury · ", font: BODY_FONT, size: 16, color: MUTED }),
+        new TextRun({ text: `Le prix du choc · ${FOOTER} · `, font: BODY_FONT, size: 16, color: MUTED }),
         new TextRun({ children: [PageNumber.CURRENT], font: BODY_FONT, size: 16, color: GOLD }),
       ] })] }),
     },

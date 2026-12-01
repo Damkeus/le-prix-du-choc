@@ -96,7 +96,7 @@ simulator/ (Python)            dashboard/ (React + TS)
 
 ### Le modèle de données
 
-Le modèle en étoile de [`uml.pdf`](../uml.pdf) est implémenté tel quel dans la couche `core/` : 4 dimensions (Pays, Mois, PosteCOICOP, SourceElec) et 9 faits, plus deux ajouts documentés (`fct_ponderation`, `fct_import_gaz_origine`).
+Le modèle en étoile de [`uml.pdf`](../uml.pdf), tenu à jour dans [`modele_donnees.md`](../modele_donnees.md), est implémenté tel quel dans la couche `core/` : 4 dimensions (Pays, Mois, PosteCOICOP, SourceElec) et 9 faits, plus deux ajouts documentés (`fct_ponderation`, `fct_import_gaz_origine`).
 
 ![Modèle de données (UML)](modele_donnees.png)
 
@@ -275,7 +275,7 @@ L'utilisateur choisit son pays et son budget (6 postes), ou un profil type (« s
 
 ### Performance et accessibilité
 
-- **JS initial : 92 Ko gzip.** GSAP, Recharts, Three.js (130 Ko) et la section « Sous le capot » sont chargés à la demande ; le fond 3D n'est monté qu'une fois le navigateur inactif, se met en pause quand l'onglet est masqué et limite la densité de pixels.
+- **JS initial : 91 Ko gzip.** GSAP, Recharts, Three.js (130 Ko) et la section « Sous le capot » sont chargés à la demande ; le fond 3D n'est monté qu'une fois le navigateur inactif, se met en pause quand l'onglet est masqué et limite la densité de pixels.
 - **CSP de production** (Cloudflare Pages, `dashboard/public/_headers` ; même politique dans `vercel.json`) vérifiée sur le site en ligne : aucune violation ; en-têtes HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - `prefers-reduced-motion` respecté (une image fixe par chapitre, pas de scrollytelling épinglé, pas de curseur), `aria-live` sur le résultat du simulateur, `role="alert"` sur les erreurs, focus visible, tous les champs libellés, tableaux équivalents pour les lecteurs d'écran, **aucun débordement à 375 px** (mesuré dans un vrai viewport de 375 px).
 
@@ -400,7 +400,7 @@ Voir le [README](../../README.md) : une suite de commandes `uv run …`, des sou
 | Export (contrat) | `data/exports/energy_prices.json`, versionné |
 | Dashboard | `dashboard/` (React), site statique |
 | Vidéo | `video/` (Remotion), rendu dans `docs/jury/prix-du-choc-pitch.mp4` |
-| Figures du dossier | `scripts/render_jury_figures.mjs`, `pdftoppm` pour l'UML |
+| Figures du dossier | `scripts/render_jury_figures.mjs` ; `scripts/render_uml.mjs` pour le diagramme du modèle (site et dossier) |
 | Ce dossier en Word | `scripts/build_dossier_docx.js` |
 
 > **À retenir :** tout le projet se reconstruit depuis les sources publiques, et chaque chiffre affiché remonte à une ligne de code testée.

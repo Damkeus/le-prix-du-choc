@@ -2,7 +2,7 @@ import { Boxes, Database, Film, LineChart, Shapes, Sigma, Sparkles } from "lucid
 import type { LucideIcon } from "lucide-react";
 import {
   siDuckdb, siElevenlabs, siGit, siGooglechrome, siGreensock, siNumpy, siPandas, siPnpm, siPytest, siPython, siReact,
-  siRuff, siScikitlearn, siScipy, siTailwindcss, siThreedotjs, siTypescript, siUv, siVercel, siVite, siVitest,
+  siRuff, siScikitlearn, siScipy, siTailwindcss, siThreedotjs, siTypescript, siUv, siCloudflarepages, siVite, siVitest,
 } from "simple-icons";
 import { tiltHandlers, useInView } from "../../lib/useInView";
 
@@ -45,7 +45,7 @@ const LAYERS: Layer[] = [
     { name: "Remotion", role: "vidéo en React, image par image", icon: Film },
     { name: "ElevenLabs", role: "voix off et transcription", icon: siElevenlabs },
     { name: "Chrome DevTools Protocol", role: "captures et figures", icon: siGooglechrome },
-    { name: "Vercel", role: "site statique", icon: siVercel },
+    { name: "Cloudflare Pages", role: "site statique, déployé à chaque push", icon: siCloudflarepages },
     { name: "Git", role: "un commit par étape", icon: siGit },
     { name: "docx", role: "dossier jury en Word", icon: Boxes },
     { name: "Claude Code", role: "binôme de développement", icon: Sparkles },
@@ -54,7 +54,7 @@ const LAYERS: Layer[] = [
 
 function Logo({ icon }: { icon: Tech["icon"] }) {
   if (isBrand(icon)) {
-    // Logos sombres (Vercel, Ruff…) éclaircis pour rester visibles sur la nuit
+    // Logos sombres (Ruff, Git…) éclaircis pour rester visibles sur la nuit
     const light = parseInt(icon.hex.slice(0, 2), 16) + parseInt(icon.hex.slice(2, 4), 16) + parseInt(icon.hex.slice(4, 6), 16) < 200;
     return (
       <svg viewBox="0 0 24 24" className="size-6" aria-hidden>

@@ -5,10 +5,14 @@
   "scripts": {
     "dossier": "node scripts/build_dossier_docx.js docs/jury/DOSSIER_JURY.md docs/jury/frame-deux-factures.png docs/jury/Dossier_Jury_Le_Prix_Du_Choc.docx",
     "figures": "node scripts/render_jury_figures.mjs",
-    "map": "node scripts/build_europe_map.mjs"
+    "map": "node scripts/build_europe_map.mjs",
+    "uml": "node scripts/render_uml.mjs",
+    "captures": "node scripts/capture_site_sections.mjs && uv run python scripts/compress_png.py docs/jury/guide",
+    "guide": "node scripts/build_dossier_docx.js docs/jury/GUIDE_PRESENTATION.md docs/jury/frame-deux-factures.png docs/jury/Guide_Presentation_Le_Prix_Du_Choc.docx \"--subtitle=Guide de présentation · chaque élément du projet, en images\" \"--footer=Guide de présentation\""
   },
   "devDependencies": {
     "docx": "^9.5.0",
+    "mermaid": "^12.4.0",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2"
   }
