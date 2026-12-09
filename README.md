@@ -18,7 +18,7 @@ Projet de fin de bootcamp data (Le Wagon). Données publiques uniquement, UE-27,
 
 Eurostat (HICP, pondérations, importations de gaz par origine, PIB, salaires), Banque mondiale (Pink Sheet : TTF, Brent), BCE (change), INSEE (IPC), Ember (production électrique), Bruegel (aides, déposé à la main), Kiel Institute (soutien à l'Ukraine). Inventaire, pièges et écarts avec le modèle UML : [`docs/donnees.md`](docs/donnees.md) et [`docs/modele_donnees.md`](docs/modele_donnees.md).
 
-## Méthode (résumé)
+## Méthode
 
 1. **Vérifier avant de promettre** : TTF ≠ Henry Hub, importations mensuelles comptées au transit, origine masquée pour 4 pays. La méthode suit les données.
 2. **Modèle en étoile** (UML : 4 dimensions, 9 faits) dans dbt + DuckDB, 98 tests dont 9 tests métier (pondérations, contributions = inflation publiée, IPC INSEE ≈ HICP Eurostat).
@@ -40,47 +40,3 @@ video/        Remotion : vidéo 53 s, voix off ElevenLabs calée au mot près
 docs/         cadrage, données, modèle, intégration, dossier jury
 ```
 
-## Relancer de zéro
-
-Prérequis : Python 3.12, [uv](https://docs.astral.sh/uv/), Node 22 ou plus, pnpm, Chrome (figures et diagramme du modèle de données). Déposer le fichier Bruegel dans `data/raw/manual/` (voir `scripts/check_manual.py`).
-
-```bash
-uv sync                                                # environnement Python
-uv run python -m scripts.download_eurostat             # 10 jeux Eurostat -> data/raw/eurostat/
-uv run python -m scripts.download_markets              # Pink Sheet + change BCE
-uv run python -m scripts.download_others               # INSEE, Ember, Kiel
-uv run python -m scripts.check_manual                  # vérifie le fichier Bruegel
-uv run python -m scripts.extract_eurostat && uv run python -m scripts.extract_markets && uv run python -m scripts.extract_others
-cd dbt && uv run dbt build --profiles-dir . && cd ..   # staging + core + marts + 98 tests
-uv run python -m scripts.export_energy_prices          # -> data/exports/ et dashboard/public/data/
-uv run pytest -q                                       # 46 tests Python
-```
-
-Dashboard :
-
-```bash
-cd dashboard && pnpm install && pnpm test && pnpm dev  # 25 tests vitest (parité Python <-> TypeScript)
-```
-
-Vidéo (le dossier `node_modules` est un lien vers une installation Remotion existante ; voir `video/package.json`) :
-
-```bash
-cd video && npx remotion render src/index.ts PrixDuChocPitch out/prix-du-choc-pitch.mp4
-```
-
-Documentation dbt (modèles, colonnes, tests et graphe de lignage jusqu'au site) :
-
-```bash
-cd dbt && uv run dbt docs generate && uv run dbt docs serve
-```
-
-Dossier jury (figures puis Word) :
-
-```bash
-pnpm install && pnpm figures && pnpm uml && pnpm dossier
-pnpm --dir dashboard build && pnpm captures && pnpm guide   # captures du site et guide de présentation
-```
-
-## Limites
-
-Corrélation n'est pas causalité : reprise post-Covid, chaînes logistiques, politique monétaire de la BCE, change EUR/USD et sécheresse 2022 jouent en même temps. 27 pays, c'est peu ; le lien dépendance ↔ durée est confondu par l'Europe centrale et orientale. Les aides Bruegel s'arrêtent en janvier 2023 (planchers). Les profils types du simulateur sont des hypothèses écrites, étiquetées « simulé ». Le détail est dans le dossier jury, §10.
