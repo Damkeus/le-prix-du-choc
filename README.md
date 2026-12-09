@@ -5,12 +5,6 @@
 Projet de fin de bootcamp data (Le Wagon). Données publiques uniquement, UE-27, cinq pays au cœur du récit : France, Allemagne, Italie, Espagne, Pologne.
 
 - **Site** : <https://le-prix-du-choc.pages.dev> (Cloudflare Pages, déployé à chaque push sur `main`)
-- **Dossier jury** (choix, méthode, résultats, limites) : [`docs/jury/DOSSIER_JURY.md`](docs/jury/DOSSIER_JURY.md)
-- **Dossier jury en Word** : [`docs/jury/Dossier_Jury_Le_Prix_Du_Choc.docx`](docs/jury/Dossier_Jury_Le_Prix_Du_Choc.docx) (généré par `scripts/build_dossier_docx.js`)
-- **Guide de présentation** (chaque élément du projet, en images, avec ce qu'il faut dire) : [`docs/jury/GUIDE_PRESENTATION.md`](docs/jury/GUIDE_PRESENTATION.md) · [version Word](docs/jury/Guide_Presentation_Le_Prix_Du_Choc.docx)
-- **Vidéo 53 s avec voix off** : [`docs/jury/prix-du-choc-pitch.mp4`](docs/jury/prix-du-choc-pitch.mp4)
-- **Contrat d'intégration** : [`docs/integration.md`](docs/integration.md)
-- **Cadrage Le Wagon** : [`docs/cadrage.md`](docs/cadrage.md) · **Plan des slides** : [`docs/jury/plan_slides.md`](docs/jury/plan_slides.md)
 
 ## Ce que disent les données
 
