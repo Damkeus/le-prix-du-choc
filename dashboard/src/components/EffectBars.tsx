@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { SERIES, type Group } from "../data/scenarios";
 import { formatSigned } from "../lib/format";
-import { ColabBubble } from "./ColabBubble";
+import { ColabCorner } from "./ColabBubble";
 
 const PLATEAU = "#f4a259";
 const TREND = "#1976c5";
@@ -45,14 +45,15 @@ function Bars({ group, max, diverging }: { group: Group; max: number; diverging:
 /** Écart moyen réel / sans guerre, février-décembre 2022, contre chacun des deux scénarios. */
 export function EffectBars() {
   return (
+    <ColabCorner figure="effet" title="Effet estimé de la guerre, moyenne février-décembre 2022"
+          image="/colab/effet-guerre.webp" alt="Capture Colab : barres d'écart réel contre scénarios, alimentation à gauche, énergie à droite">
     <figure className="card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-serif text-xl">Effet estimé de la guerre</p>
           <p className="text-[12.5px] text-dim">Écart moyen entre le prix réel et le prix « sans guerre », février-décembre 2022.</p>
         </div>
-        <ColabBubble figure="effet" title="Effet estimé de la guerre, moyenne février-décembre 2022"
-          image="/colab/effet-guerre.webp" alt="Capture Colab : barres d'écart réel contre scénarios, alimentation à gauche, énergie à droite" />
+
       </div>
       <div className="mt-3 flex gap-5 text-[12px] text-dim" aria-hidden>
         <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-sm" style={{ background: PLATEAU }} />contre plateau</span>
@@ -74,5 +75,6 @@ export function EffectBars() {
         Henry Hub et cacao sont des témoins : leur hausse n'est pas (ou pas surtout) liée à l'Ukraine.
       </figcaption>
     </figure>
+    </ColabCorner>
   );
 }

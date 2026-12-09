@@ -3,7 +3,7 @@ import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine,
 import { buildPoints, type Group, SERIES, seriesByGroup, WAR_START, type ScenarioSeries } from "../data/scenarios";
 import { formatMonth, formatMonthAxis, formatNumber } from "../lib/format";
 import { AXIS_STYLE, GRID_COLOR, Segmented, TooltipCard } from "./ChartKit";
-import { ColabBubble } from "./ColabBubble";
+import { ColabCorner } from "./ColabBubble";
 
 /** Palette de séries validée sur fond sombre (une couleur par série sélectionnée). */
 const COLORS = ["#f4a259", "#26a443", "#1976c5", "#ce7396", "#05a5ae", "#8645b6", "#e2c044"];
@@ -59,10 +59,7 @@ export default function ScenarioChart() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented<Group> label="Famille de prix" value={group} onChange={setGroup}
           options={[{ value: "food", label: "Alimentation (7 séries)" }, { value: "energy", label: "Énergie (3 séries)" }]} />
-        <ColabBubble figure={group === "food" ? "alimentation" : "energie"}
-          title={group === "food" ? "Prix alimentaires : réel contre scénarios sans guerre" : "Énergie : réel contre scénarios sans guerre"}
-          image={group === "food" ? "/colab/alimentation-scenarios.webp" : "/colab/energie-scenarios.webp"}
-          alt={group === "food" ? "Capture Colab : sept graphiques, un par indice alimentaire" : "Capture Colab : trois graphiques, gaz TTF, Brent et Henry Hub"} />
+
       </div>
 
       <fieldset className="mt-4">
@@ -93,6 +90,10 @@ export default function ScenarioChart() {
         <span className="inline-flex items-center gap-2"><span className="h-0.5 w-5 rounded bg-soft" aria-hidden />Réel (avec guerre)</span>
       </div>
 
+      <ColabCorner figure={group === "food" ? "alimentation" : "energie"}
+          title={group === "food" ? "Prix alimentaires : réel contre scénarios sans guerre" : "Énergie : réel contre scénarios sans guerre"}
+          image={group === "food" ? "/colab/alimentation-scenarios.webp" : "/colab/energie-scenarios.webp"}
+          alt={group === "food" ? "Capture Colab : sept graphiques, un par indice alimentaire" : "Capture Colab : trois graphiques, gaz TTF, Brent et Henry Hub"}>
       <div className="mt-3 h-[380px]" role="img"
         aria-label={`Courbes de ${selected.map((s) => s.label).join(", ")} : réel et scénarios sans guerre, ${unit}`}>
         <ResponsiveContainer width="100%" height="100%">
@@ -135,6 +136,7 @@ export default function ScenarioChart() {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
+      </ColabCorner>
       <figcaption className="mt-2 text-[12px] leading-relaxed text-muted">
         {single ? `Unité : ${unit}. ` : "Plusieurs séries : chacune est ramenée à 100 au premier mois, échelle logarithmique. "}
         Les scénarios « sans guerre » incluent l'inflation théorique (réinflation) : ils décrivent ce qu'aurait fait le prix sans

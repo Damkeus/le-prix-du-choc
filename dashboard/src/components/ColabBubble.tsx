@@ -1,5 +1,5 @@
 import { Check, Code2, Copy, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { ANALYSIS_CODE } from "../data/analysisCode";
 import { CODE_PROVISOIRE, COLAB_CODE } from "../data/colabCode";
 
@@ -11,13 +11,15 @@ interface Props {
   /** Capture brute du notebook ; sans elle, la fenêtre n'affiche que le code. */
   image?: string;
   alt?: string;
+  /** « corner » : pastille discrète posée sur le graphique ; « pill » : bouton libellé. */
+  variant?: "pill" | "corner";
 }
 
 /**
  * Bulle « Colab » : ouvre une fenêtre avec la capture brute du notebook et le code qui l'a produite,
  * pour pouvoir démontrer chaque graphique en soutenance. <dialog> natif : focus piégé, Échap, fond cliquable.
  */
-export function ColabBubble({ figure, title, image, alt }: Props) {
+export function ColabBubble({ figure, title, image, alt, variant = "pill" }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
   const code = ALL_CODE[figure] ?? "";
@@ -38,11 +40,15 @@ export function ColabBubble({ figure, title, image, alt }: Props) {
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        className="group inline-flex items-center gap-2 rounded-full border border-ember/40 bg-ember/10 px-3 py-1.5 text-[12px] text-ember-pale transition-colors hover:border-ember hover:bg-ember/20"
+        title="Voir le Colab : capture et code"
+        aria-label={variant === "corner" ? `Voir le Colab : ${title}` : undefined}
+        className={variant === "corner"
+          ? "grid size-8 place-items-center rounded-full border border-ember/30 bg-night-deep/70 text-ember/80 opacity-60 backdrop-blur transition-all duration-200 hover:scale-110 hover:border-ember hover:opacity-100 focus-visible:opacity-100"
+          : "group inline-flex items-center gap-2 rounded-full border border-ember/40 bg-ember/10 px-3 py-1.5 text-[12px] text-ember-pale transition-colors hover:border-ember hover:bg-ember/20"}
         aria-haspopup="dialog"
       >
-        <Code2 size={14} aria-hidden />
-        Voir le Colab : capture et code
+        <Code2 size={variant === "corner" ? 15 : 14} aria-hidden />
+        {variant === "pill" && "Voir le Colab : capture et code"}
       </button>
       <dialog
         ref={ref}
@@ -87,5 +93,15 @@ export function ColabBubble({ figure, title, image, alt }: Props) {
         </div>
       </dialog>
     </>
+  );
+}
+
+/** Pose la pastille « Colab » en haut à droite de n'importe quel graphique (le parent devient `relative`). */
+export function ColabCorner({ children, ...bubble }: Omit<Props, "variant"> & { children: ReactNode }) {
+  return (
+    <div className="relative">
+      {children}
+      <div className="absolute right-2 top-2 z-10"><ColabBubble {...bubble} variant="corner" /></div>
+    </div>
   );
 }

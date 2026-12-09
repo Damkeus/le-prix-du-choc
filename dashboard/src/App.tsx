@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { AsymmetryBars } from "./components/AsymmetryBars";
 import { AnalysesRecap } from "./components/AnalysesRecap";
 import { BacktestHeatmap } from "./components/BacktestHeatmap";
+import { ColabCorner } from "./components/ColabBubble";
 import { ChartSlot } from "./components/ChartKit";
 import { DecisionSection } from "./components/DecisionSection";
 import { EffectBars } from "./components/EffectBars";
@@ -89,9 +90,9 @@ function Dashboard({ data }: { data: EnergyPrices }) {
 
       <Section id="transmission" index="03" kicker="Démarche" title="La transmission"
         lead={<>Combien de mois entre le marché du gaz et les prix en rayon ? Ça dépend du poste… et du pays : tarif indexé sur le marché, contrats annuels ou bouclier.</>}>
-        <ChartSlot height={420}><TransmissionHeatmap transmission={data.transmission} pays={data.pays} /></ChartSlot>
+        <ColabCorner figure="transmission" title="Transmission du gaz aux prix" image="/colab/transmission-heatmap.webp"><ChartSlot height={420}><TransmissionHeatmap transmission={data.transmission} pays={data.pays} /></ChartSlot></ColabCorner>
         <Takeaway text={text(data, "h3")} />
-        <AsymmetryBars series={data.asymetrie.series} />
+        <ColabCorner figure="asymetrie" title="Fusée et plume"><AsymmetryBars series={data.asymetrie.series} /></ColabCorner>
         <Takeaway text={text(data, "asymetrie")} />
       </Section>
 
@@ -110,26 +111,26 @@ function Dashboard({ data }: { data: EnergyPrices }) {
 
       <Section id="nuage" index="06" kicker="Découvertes" title={"Dépendance → inflation\u00a0?"}
         lead={<>Le test de nos hypothèses H1 et H2 sur les 27 pays. Le résultat est plus nuancé que l'intuition de départ.</>}>
-        <ChartSlot height={480}><DependenceScatter dependance={data.dependance} /></ChartSlot>
+        <ColabCorner figure="dependance" title="Dépendance et inflation" image="/colab/dependance-nuage.webp"><ChartSlot height={480}><DependenceScatter dependance={data.dependance} /></ChartSlot></ColabCorner>
         <Takeaway text={text(data, "h1")} />
         <Takeaway text={text(data, "h2")} />
       </Section>
 
       <Section id="aides" index="07" kicker="Découvertes" title="Les aides et le pouvoir d'achat"
         lead={<>Boucliers tarifaires, baisses de taxes, chèques énergie : les États ont dépensé très inégalement. Le salaire réel, lui, a reculé presque partout.</>}>
-        <ChartSlot height={720}><AidsPanel aides={data.aides} /></ChartSlot>
+        <ColabCorner figure="aides" title="Aides et pouvoir d'achat"><ChartSlot height={720}><AidsPanel aides={data.aides} /></ChartSlot></ColabCorner>
         <Takeaway text={text(data, "h4")} />
       </Section>
 
       <Section id="profils" index="08" kicker="Découvertes" title="Profils de pays"
         lead={<>Cinq variables, un regroupement k-means : des familles de pays face au même choc. Une lecture structurée, pas une loi.</>}>
-        <ProfileGallery profils={data.profils} pays={data.pays} />
+        <ColabCorner figure="profils" title="Profils de pays"><ProfileGallery profils={data.profils} pays={data.pays} /></ColabCorner>
         <Takeaway text={text(data, "profils")} />
       </Section>
 
       <Section id="contexte" index="09" kicker="Contexte" title="Le soutien à l'Ukraine"
         lead={<>Contexte, présenté de façon descriptive : le soutien bilatéral des pays de l'UE, rapporté à leur PIB.</>}>
-        <UkraineContext soutien={data.soutien_ukraine} />
+        <ColabCorner figure="ukraine" title="Soutien à l'Ukraine"><UkraineContext soutien={data.soutien_ukraine} /></ColabCorner>
         <Takeaway text={text(data, "h5")} />
       </Section>
 

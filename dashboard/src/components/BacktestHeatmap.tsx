@@ -1,6 +1,6 @@
 import { BACKTEST_COLUMNS, BACKTEST_ROWS } from "../data/scenarios";
 import { formatNumber } from "../lib/format";
-import { ColabBubble } from "./ColabBubble";
+import { ColabCorner } from "./ColabBubble";
 
 const CAP = 40;
 
@@ -8,6 +8,8 @@ const CAP = 40;
 export function BacktestHeatmap() {
   const best = BACKTEST_COLUMNS.map((_, c) => Math.min(...BACKTEST_ROWS.map((r) => r.mape[c] as number)));
   return (
+    <ColabCorner figure="backtest" title="Scoreur : erreur de prévision en temps calme"
+          image="/colab/scoreur-backtest.png" alt="Capture Colab : carte de chaleur des erreurs MAPE, six méthodes par dix séries">
     <figure className="card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -16,8 +18,7 @@ export function BacktestHeatmap() {
             Avant de fabriquer un monde sans guerre, on teste chaque méthode en temps calme : combien se trompe-t-elle avant la guerre (2021) ?
           </p>
         </div>
-        <ColabBubble figure="backtest" title="Scoreur : erreur de prévision en temps calme"
-          image="/colab/scoreur-backtest.png" alt="Capture Colab : carte de chaleur des erreurs MAPE, six méthodes par dix séries" />
+
       </div>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[760px] border-separate border-spacing-[3px] text-center text-[12px]">
@@ -55,5 +56,6 @@ export function BacktestHeatmap() {
         dépasse largement l'erreur normale, +4 % sur la viande, non.
       </figcaption>
     </figure>
+    </ColabCorner>
   );
 }
