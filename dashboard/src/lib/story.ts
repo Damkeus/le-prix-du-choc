@@ -25,13 +25,16 @@ export const CHAPTERS: Chapter[] = [
   { id: "choc", index: "02", label: "Le choc", state: "heat", intensity: 0.75, offsetX: 0.4 },
   { id: "transmission", index: "03", label: "La transmission", state: "bands", intensity: 0.35, offsetX: 0 },
   { id: "contributions", index: "04", label: "Ce qui a fait l'inflation", state: "bands", intensity: 0.3, offsetX: 0 },
-  { id: "nuage", index: "05", label: "Dépendance → inflation ?", state: "scatter", intensity: 0.32, offsetX: 0.55 },
-  { id: "aides", index: "06", label: "Aides et pouvoir d'achat", state: "cool", intensity: 0.25, offsetX: 0.55 },
-  { id: "profils", index: "07", label: "Profils de pays", state: "clusters", intensity: 0.55, offsetX: 0.75 },
-  { id: "contexte", index: "08", label: "Le soutien à l'Ukraine", state: "cool", intensity: 0.25, offsetX: 0.55 },
-  { id: "simulateur", index: "09", label: "Et votre panier ?", state: "sphere", intensity: 0.4, offsetX: 0.9 },
-  { id: "methode", index: "10", label: "Méthode et limites", state: "grid", intensity: 0.3, offsetX: 0.3 },
-  { id: "coulisses", index: "11", label: "Sous le capot", state: "grid", intensity: 0.4, offsetX: 0.3 },
+  { id: "scenarios", index: "05", label: "Et sans la guerre ?", state: "bands", intensity: 0.3, offsetX: 0 },
+  { id: "nuage", index: "06", label: "Dépendance → inflation ?", state: "scatter", intensity: 0.32, offsetX: 0.55 },
+  { id: "aides", index: "07", label: "Aides et pouvoir d'achat", state: "cool", intensity: 0.25, offsetX: 0.55 },
+  { id: "profils", index: "08", label: "Profils de pays", state: "clusters", intensity: 0.55, offsetX: 0.75 },
+  { id: "contexte", index: "09", label: "Le soutien à l'Ukraine", state: "cool", intensity: 0.25, offsetX: 0.55 },
+  { id: "simulateur", index: "10", label: "Et votre panier ?", state: "sphere", intensity: 0.4, offsetX: 0.9 },
+  { id: "decision", index: "11", label: "Décider avec les données", state: "sphere", intensity: 0.5, offsetX: 0.9 },
+  { id: "preuves", index: "12", label: "Nos analyses, preuves", state: "grid", intensity: 0.3, offsetX: 0.3 },
+  { id: "methode", index: "13", label: "Méthode et limites", state: "grid", intensity: 0.3, offsetX: 0.3 },
+  { id: "coulisses", index: "14", label: "Sous le capot", state: "grid", intensity: 0.4, offsetX: 0.3 },
 ];
 
 export interface StoryState {

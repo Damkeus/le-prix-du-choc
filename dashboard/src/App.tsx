@@ -1,7 +1,11 @@
 import { ChevronDown } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { AsymmetryBars } from "./components/AsymmetryBars";
+import { AnalysesRecap } from "./components/AnalysesRecap";
+import { BacktestHeatmap } from "./components/BacktestHeatmap";
 import { ChartSlot } from "./components/ChartKit";
+import { DecisionSection } from "./components/DecisionSection";
+import { EffectBars } from "./components/EffectBars";
 import { DependencePanel } from "./components/DependencePanel";
 import { Hero } from "./components/Hero";
 import { Methodology } from "./components/Methodology";
@@ -21,6 +25,7 @@ import { useEnergyData } from "./lib/useEnergyData";
 // Recharts (le gros du bundle) n'est chargé qu'à l'arrivée des graphiques
 const ShockChart = lazy(() => import("./components/ShockChart"));
 const TransmissionHeatmap = lazy(() => import("./components/TransmissionHeatmap"));
+const ScenarioChart = lazy(() => import("./components/ScenarioChart"));
 const ContributionsChart = lazy(() => import("./components/ContributionsChart"));
 const DependenceScatter = lazy(() => import("./components/DependenceScatter"));
 const AidsPanel = lazy(() => import("./components/AidsPanel"));
@@ -95,42 +100,60 @@ function Dashboard({ data }: { data: EnergyPrices }) {
         <ChartSlot height={440}><ContributionsChart contributions={data.contributions} pays={data.pays} /></ChartSlot>
       </Section>
 
-      <Section id="nuage" index="05" kicker="Découvertes" title={"Dépendance → inflation\u00a0?"}
+      <Section id="scenarios" index="05" kicker="Démarche" title={"Et sans la guerre\u00a0?"}
+        lead={<>Ce qu'auraient coûté l'énergie et la nourriture si l'invasion n'avait pas eu lieu : deux scénarios, inflation théorique incluse, comparés au prix réel. Sélectionnez les produits.</>}>
+        <ChartSlot height={560}><ScenarioChart /></ChartSlot>
+        <Takeaway text="L'énergie explose bien au-delà de ses scénarios (gaz TTF : +510 % contre le plateau, +1 136 % contre la tendance). L'alimentation, elle, reste dans la fourchette ou retombe dessous : la guerre a surtout pesé sur la facture d'énergie, très peu sur le panier alimentaire pris globalement." />
+        <div className="mt-8"><EffectBars /></div>
+        <div className="mt-8"><BacktestHeatmap /></div>
+      </Section>
+
+      <Section id="nuage" index="06" kicker="Découvertes" title={"Dépendance → inflation\u00a0?"}
         lead={<>Le test de nos hypothèses H1 et H2 sur les 27 pays. Le résultat est plus nuancé que l'intuition de départ.</>}>
         <ChartSlot height={480}><DependenceScatter dependance={data.dependance} /></ChartSlot>
         <Takeaway text={text(data, "h1")} />
         <Takeaway text={text(data, "h2")} />
       </Section>
 
-      <Section id="aides" index="06" kicker="Découvertes" title="Les aides et le pouvoir d'achat"
+      <Section id="aides" index="07" kicker="Découvertes" title="Les aides et le pouvoir d'achat"
         lead={<>Boucliers tarifaires, baisses de taxes, chèques énergie : les États ont dépensé très inégalement. Le salaire réel, lui, a reculé presque partout.</>}>
         <ChartSlot height={720}><AidsPanel aides={data.aides} /></ChartSlot>
         <Takeaway text={text(data, "h4")} />
       </Section>
 
-      <Section id="profils" index="07" kicker="Découvertes" title="Profils de pays"
+      <Section id="profils" index="08" kicker="Découvertes" title="Profils de pays"
         lead={<>Cinq variables, un regroupement k-means : des familles de pays face au même choc. Une lecture structurée, pas une loi.</>}>
         <ProfileGallery profils={data.profils} pays={data.pays} />
         <Takeaway text={text(data, "profils")} />
       </Section>
 
-      <Section id="contexte" index="08" kicker="Contexte" title="Le soutien à l'Ukraine"
+      <Section id="contexte" index="09" kicker="Contexte" title="Le soutien à l'Ukraine"
         lead={<>Contexte, présenté de façon descriptive : le soutien bilatéral des pays de l'UE, rapporté à leur PIB.</>}>
         <UkraineContext soutien={data.soutien_ukraine} />
         <Takeaway text={text(data, "h5")} />
       </Section>
 
-      <Section id="simulateur" index="09" kicker="Recommandations" title={"Et votre panier\u00a0?"}
+      <Section id="simulateur" index="10" kicker="Recommandations" title={"Et votre panier\u00a0?"}
         lead={<>L'inflation officielle est une moyenne. Composez votre budget, choisissez votre pays : voici votre inflation ressentie, et ce qu'il reste de votre salaire.</>}>
         <Simulator sim={data.simulateur} />
       </Section>
 
-      <Section id="methode" index="10" kicker="Méthode" title="Méthode et limites"
+      <Section id="decision" index="11" kicker="Recommandations" title={"Décider avec les données"}
+        lead={<>De l'enquête aux réflexes : comment ces chiffres peuvent changer la manière de consommer.</>}>
+        <DecisionSection />
+      </Section>
+
+      <Section id="preuves" index="12" kicker="Preuves" title={"Nos analyses, preuves à l'appui"}
+        lead={<>Chaque résultat du récit s'appuie sur un calcul que l'on peut relire : la capture du graphique et le code qui l'a produit, dans une bulle.</>}>
+        <AnalysesRecap data={data} />
+      </Section>
+
+      <Section id="methode" index="13" kicker="Méthode" title="Méthode et limites"
         lead={<>Ce qu'il faut savoir pour lire ces chiffres correctement.</>}>
         <Methodology data={data} />
       </Section>
 
-      <Section id="coulisses" index="11" kicker="Coulisses" title="Sous le capot"
+      <Section id="coulisses" index="14" kicker="Coulisses" title="Sous le capot"
         lead={<>Les bibliothèques, les algorithmes et le chemin de chaque chiffre. Chaque carte montre ce que fait la méthode, où elle vit dans le code et ce qu'elle a donné sur nos données.</>}>
         <ChartSlot height={1400}><Coulisses data={data} /></ChartSlot>
       </Section>
