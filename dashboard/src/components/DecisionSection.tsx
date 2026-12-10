@@ -22,7 +22,7 @@ export function DecisionSection() {
   const cards: Card[] = [
     {
       Icon: Scale, step: "Comprendre", title: "Séparer le choc du bruit",
-      finding: `Sans la guerre, le gaz aurait coûté ${formatSigned(ttf.plateau, 0, "%")} de moins qu'il n'a coûté en 2022 (scénario plateau). Sur l'alimentation, l'effet est faible et très variable selon le produit.`,
+      finding: `En 2022, le gaz a coûté en moyenne ${ttf.plateau} % de plus que dans notre scénario « sans guerre » (plateau), soit environ ${Math.round(1 + ttf.plateau / 100)} fois plus. Sur l'alimentation, l'effet est faible et très variable selon le produit.`,
       habit: "Devant une hausse, demandez : est-ce un vrai choc, ou la tendance habituelle ? Un gros écart avec le scénario « sans guerre » est un signal ; un petit, souvent non.",
     },
     {
